@@ -198,10 +198,90 @@
         mask-repeat: no-repeat;
       }
 
+      /* Mobile responsive refinements */
+      @media (max-width: 639px) {
+        #site-header {
+          padding-left: 0.75rem;
+          padding-right: 0.75rem;
+        }
+        #top-nav {
+          padding: 0.5rem;
+          gap: 0.375rem;
+          max-width: 100%;
+        }
+        #top-nav .nav-brand {
+          padding-left: 0.25rem;
+          padding-right: 0.125rem;
+          gap: 0.375rem;
+          font-size: 0.75rem;
+        }
+        #top-nav .nav-brand > span:first-child {
+          width: 0.5rem;
+          height: 0.5rem;
+        }
+        #top-nav .nav-links {
+          gap: 0.125rem;
+          font-size: 0.75rem;
+        }
+        #top-nav .nav-links a {
+          padding: 0.375rem 0.45rem;
+          white-space: nowrap;
+        }
+        #top-nav #lang-btn {
+          padding: 0.375rem 0.45rem;
+          font-size: 0.6875rem;
+        }
+        #top .hero-photo {
+          max-width: 260px;
+        }
+        #top .stat-card {
+          padding: 0.85rem 0.5rem;
+        }
+        #journey .journey-tabs {
+          display: grid;
+          grid-template-columns: repeat(3, minmax(0, 1fr));
+          width: 100%;
+          gap: 0.125rem;
+        }
+        #journey .journey-tab {
+          padding: 0.5rem 0.25rem;
+          font-size: 0.7rem;
+          line-height: 1.25;
+          text-align: center;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+        }
+        #contact .contact-method-card {
+          flex-wrap: wrap;
+          gap: 0.65rem;
+        }
+        #contact .contact-method-card > div {
+          flex: 1 1 100%;
+        }
+        #contact .contact-method-card .copy-btn {
+          margin-left: auto;
+        }
+        #contact .contact-email {
+          white-space: normal;
+          overflow: visible;
+          overflow-wrap: anywhere;
+          font-size: 0.8125rem;
+          line-height: 1.35;
+        }
+      }
+
+      @media (max-width: 359px) {
+        #contact .contact-email {
+          font-size: 0.7rem;
+        }
+      }
+
       html {
         scroll-behavior: smooth;
         background-color: var(--bg);
         color: var(--text);
+        overflow-x: hidden;
       }
 
       body {
@@ -504,21 +584,25 @@
 
     <!-- Sticky Top Floating Pill Navigation (Glass-Free, Crisp Solid Surface) -->
     <header
+      id="site-header"
       class="fixed top-4 left-0 right-0 z-40 px-4 flex justify-center pointer-events-none"
     >
       <nav
+        id="top-nav"
         class="pointer-events-auto surface rounded-full px-3 sm:px-4 py-2 flex items-center gap-2 sm:gap-5 shadow-lg shadow-black/10"
       >
         <a
           href="#top"
-          class="flex items-center gap-2 pl-2 pr-1 font-display font-bold text-sm tracking-tight text-main whitespace-nowrap interactive"
+          class="nav-brand flex items-center gap-2 pl-2 pr-1 font-display font-bold text-sm tracking-tight text-main whitespace-nowrap interactive"
         >
-          <span class="w-2.5 h-2.5 rounded-full bg-emerald inline-block"></span>
+          <span
+            class="w-2.5 h-2.5 rounded-full bg-emerald inline-block"
+          ></span>
           <span>CR.</span>
         </a>
 
         <div
-          class="hidden sm:flex items-center gap-1 text-xs font-medium text-muted"
+          class="nav-links flex items-center gap-1 text-xs font-medium text-muted"
         >
           <a
             href="#work"
@@ -611,7 +695,7 @@
 
           <!-- Center Column: Focal Portrait with Soft Circular Spotlight Reveal -->
           <div class="lg:col-span-4 flex justify-center order-1 lg:order-2">
-            <div class="w-full max-w-[330px] sm:max-w-[360px]">
+            <div class="w-full max-w-[330px] sm:max-w-[360px] hero-photo">
               <div id="photo-reveal-wrap" class="photo-reveal-wrap w-full">
                 <div
                   class="relative w-full aspect-[3/4] flex items-center justify-center"
@@ -989,7 +1073,7 @@
           </div>
 
           <!-- Tabs -->
-          <div class="inline-flex p-1.5 rounded-2xl surface self-start">
+          <div class="journey-tabs inline-flex p-1.5 rounded-2xl surface self-start">
             <button
               type="button"
               data-tab="exp"
@@ -1051,7 +1135,7 @@
               <div class="space-y-3">
                 <!-- Email Copy Card -->
                 <div
-                  class="surface-alt rounded-2xl p-4 flex items-center justify-between gap-3"
+                  class="contact-method-card surface-alt rounded-2xl p-4 flex items-center justify-between gap-3"
                 >
                   <div class="min-w-0">
                     <p
@@ -1059,7 +1143,9 @@
                     >
                       Email
                     </p>
-                    <p class="text-sm font-medium text-main truncate">
+                    <p
+                      class="contact-email text-sm font-medium text-main truncate"
+                    >
                       cristianoronaldosann@gmail.com
                     </p>
                   </div>
@@ -1074,7 +1160,7 @@
 
                 <!-- Phone Copy Card -->
                 <div
-                  class="surface-alt rounded-2xl p-4 flex items-center justify-between gap-3"
+                  class="contact-method-card surface-alt rounded-2xl p-4 flex items-center justify-between gap-3"
                 >
                   <div class="min-w-0">
                     <p
@@ -2482,6 +2568,9 @@
           scheduleSpot();
         };
 
+        photoWrap.addEventListener("pointerdown", (e) =>
+          moveSpot(e.clientX, e.clientY),
+        );
         photoWrap.addEventListener("pointerenter", (e) =>
           moveSpot(e.clientX, e.clientY),
         );
