@@ -1,0 +1,2605 @@
+<!doctype html>
+<html lang="en" class="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Cristiano Ronaldo — Full-Stack Web Developer</title>
+
+    <!-- Google Fonts: Space Grotesk, Plus Jakarta Sans, JetBrains Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap"
+      rel="stylesheet"
+    />
+
+    <!-- Tailwind CSS -->
+
+    <style>
+      :root {
+        --bg: #f5f7fb;
+        --surface: #ffffff;
+        --surface-alt: #edf1f8;
+        --border: #dce3ee;
+        --border-strong: #c2cce0;
+        --text: #0f172a;
+        --muted: #526076;
+        --dot: rgba(15, 23, 42, 0.06);
+        --accent: #3b82f6;
+        --accent-light: #60a5fa;
+        --accent-dark: #1d4ed8;
+        --amber: #f59e0b;
+      }
+
+      html.dark {
+        --bg: #0e1117;
+        --surface: #131822;
+        --surface-alt: #1a2130;
+        --border: #232c3d;
+        --border-strong: #334155;
+        --text: #f1f5f9;
+        --muted: #94a3b8;
+        --dot: rgba(148, 163, 184, 0.06);
+        --accent: #3b82f6;
+        --accent-light: #60a5fa;
+        --accent-dark: #1d4ed8;
+        --amber: #f59e0b;
+      }
+      /* Subtle Interactive Background Canvas (Scrolls with Page) */
+      #bg-canvas {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        pointer-events: none;
+        z-index: 0;
+      }
+
+      /* Ambient Soft Floating Orbs (Scrolls with Page) */
+      .ambient-orb {
+        position: absolute;
+        border-radius: 9999px;
+        pointer-events: none;
+        z-index: 0;
+        filter: blur(80px);
+        opacity: 0.34;
+        will-change: transform;
+        transition: opacity 0.3s ease;
+      }
+      html:not(.dark) .ambient-orb {
+        opacity: 0.24;
+      }
+      html:not(.dark) .ambient-orb {
+        opacity: 0.14;
+      }
+      @keyframes floatOrbA {
+        0%,
+        100% {
+          transform: translate(0px, 0px) scale(1);
+        }
+        50% {
+          transform: translate(40px, 28px) scale(1.06);
+        }
+      }
+      @keyframes floatOrbB {
+        0%,
+        100% {
+          transform: translate(0px, 0px) scale(1);
+        }
+        50% {
+          transform: translate(-36px, -24px) scale(1.08);
+        }
+      }
+      @keyframes floatOrbC {
+        0%,
+        100% {
+          transform: translate(0px, 0px) scale(1);
+        }
+        50% {
+          transform: translate(28px, -32px) scale(1.05);
+        }
+      }
+      .orb-1 {
+        width: 340px;
+        height: 340px;
+        top: -80px;
+        right: -60px;
+        background: radial-gradient(circle, #3b82f6 0%, transparent 70%);
+        animation: floatOrbA 16s ease-in-out infinite;
+      }
+      .orb-2 {
+        width: 300px;
+        height: 300px;
+        bottom: 8%;
+        left: -80px;
+        background: radial-gradient(circle, #60a5fa 0%, transparent 70%);
+        animation: floatOrbB 20s ease-in-out infinite;
+      }
+      .orb-3 {
+        width: 280px;
+        height: 280px;
+        top: 42%;
+        right: 12%;
+        background: radial-gradient(circle, #2563eb 0%, transparent 70%);
+        animation: floatOrbC 22s ease-in-out infinite;
+        opacity: 0.26;
+      }
+      html:not(.dark) .orb-3 {
+        opacity: 0.16;
+      }
+      html:not(.dark) .orb-3 {
+        opacity: 0.09;
+      }
+
+      header,
+      footer,
+      .marquee-wrap,
+      div.max-w-6xl {
+        position: relative;
+        z-index: 10;
+      }
+      /* main stays outside its own stacking context so the photo blend mode reaches the page background */
+      main {
+        position: relative;
+      }
+
+      /* Blinking Typing Cursor */
+      @keyframes blinkCursor {
+        0%,
+        49% {
+          opacity: 1;
+        }
+        50%,
+        100% {
+          opacity: 0;
+        }
+      }
+      .typing-cursor {
+        display: inline-block;
+        width: 2px;
+        height: 1.15em;
+        background-color: var(--accent);
+        margin-left: 3px;
+        vertical-align: -0.18em;
+        animation: blinkCursor 0.9s steps(1) infinite;
+      }
+
+      /* Interactive Photo Reveal (soft circular spotlight, no frame or outline) */
+      .photo-reveal-wrap {
+        position: relative;
+        background: transparent;
+        border: 0;
+        box-shadow: none;
+        cursor: crosshair;
+        touch-action: pan-y;
+        --mx: 50%;
+        --my: 45%;
+        --mr: 0px;
+      }
+      .photo-base,
+      .photo-reveal-img {
+        display: block;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        object-position: top center;
+        user-select: none;
+      }
+      .photo-base {
+        /* Fades the base portrait out only inside the soft circular spotlight */
+        -webkit-mask-image: radial-gradient(
+          circle var(--mr) at var(--mx) var(--my),
+          transparent 0%,
+          transparent 46%,
+          #000 92%
+        );
+        mask-image: radial-gradient(
+          circle var(--mr) at var(--mx) var(--my),
+          transparent 0%,
+          transparent 46%,
+          #000 92%
+        );
+        -webkit-mask-repeat: no-repeat;
+        mask-repeat: no-repeat;
+      }
+      .photo-reveal-layer {
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+        /* The hover artwork is light-on-black, so screen blending removes its black backdrop */
+        mix-blend-mode: screen;
+        -webkit-mask-image: radial-gradient(
+          circle var(--mr) at var(--mx) var(--my),
+          #000 0%,
+          rgba(0, 0, 0, 0.9) 42%,
+          transparent 86%
+        );
+        mask-image: radial-gradient(
+          circle var(--mr) at var(--mx) var(--my),
+          #000 0%,
+          rgba(0, 0, 0, 0.9) 42%,
+          transparent 86%
+        );
+        -webkit-mask-repeat: no-repeat;
+        mask-repeat: no-repeat;
+      }
+      /* Hover photo is light-on-black artwork, so only enable the spotlight in dark mode */
+      html:not(.dark) .photo-reveal-layer {
+        display: none;
+      }
+      html:not(.dark) .photo-base {
+        -webkit-mask-image: none;
+        mask-image: none;
+      }
+
+      html {
+        scroll-behavior: smooth;
+        background-color: var(--bg);
+        color: var(--text);
+      }
+
+      body {
+        position: relative;
+        background-color: var(--bg);
+        background-image: radial-gradient(var(--dot) 1px, transparent 1px);
+        background-size: 24px 24px;
+        color: var(--text);
+        font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+        -webkit-font-smoothing: antialiased;
+        overflow-x: hidden;
+        transition:
+          background-color 0.28s ease,
+          color 0.28s ease;
+      }
+
+      .surface {
+        background-color: var(--surface);
+        border: 1px solid var(--border);
+        transition:
+          background-color 0.25s ease,
+          border-color 0.25s ease,
+          transform 0.25s cubic-bezier(0.22, 1, 0.36, 1),
+          box-shadow 0.25s ease;
+      }
+
+      .surface-alt {
+        background-color: var(--surface-alt);
+        border: 1px solid var(--border);
+      }
+
+      .text-main {
+        color: var(--text);
+      }
+      .text-muted {
+        color: var(--muted);
+      }
+      .border-subtle {
+        border-color: var(--border);
+      }
+
+      /* Top Scroll Progress Bar */
+      #scroll-progress {
+        position: fixed;
+        top: 0;
+        left: 0;
+        height: 3px;
+        width: 0%;
+        background-color: var(--accent);
+        z-index: 60;
+        transition: width 0.08s linear;
+      }
+
+      /* Custom Trailing Cursor (Desktop only) */
+      @media (hover: hover) and (pointer: fine) {
+        #cursor-dot,
+        #cursor-ring {
+          position: fixed;
+          top: 0;
+          left: 0;
+          pointer-events: none;
+          z-index: 9999;
+          transform: translate(-50%, -50%);
+          border-radius: 9999px;
+        }
+        #cursor-dot {
+          width: 7px;
+          height: 7px;
+          background-color: var(--accent);
+          transition:
+            opacity 0.2s ease,
+            transform 0.15s ease;
+        }
+        #cursor-ring {
+          width: 34px;
+          height: 34px;
+          border: 1.5px solid var(--accent);
+          opacity: 0.45;
+          transition:
+            width 0.22s ease,
+            height 0.22s ease,
+            opacity 0.2s ease,
+            background-color 0.2s ease,
+            border-color 0.2s ease;
+        }
+        body.cursor-hover #cursor-ring {
+          width: 54px;
+          height: 54px;
+          opacity: 0.9;
+          background-color: rgba(59, 130, 246, 0.12);
+          border-color: var(--accent-light);
+        }
+        body.cursor-hover #cursor-dot {
+          transform: translate(-50%, -50%) scale(0.6);
+        }
+      }
+      @media (hover: none), (pointer: coarse) {
+        #cursor-dot,
+        #cursor-ring {
+          display: none !important;
+        }
+      }
+
+      /* Scroll Reveal Animations */
+      .reveal {
+        opacity: 0;
+        transform: translateY(24px);
+        transition:
+          opacity 0.65s cubic-bezier(0.22, 1, 0.36, 1),
+          transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+      }
+      .reveal.visible {
+        opacity: 1;
+        transform: translateY(0);
+      }
+
+      /* Word Reveal for Hero Headline */
+      .hero-word {
+        display: inline-block;
+        opacity: 0;
+        transform: translateY(22px);
+        animation: wordUp 0.6s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+      }
+      @keyframes wordUp {
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      /* Pulsing Status Dot */
+      @keyframes pulseDot {
+        0%,
+        100% {
+          transform: scale(1);
+          opacity: 1;
+        }
+        50% {
+          transform: scale(1.6);
+          opacity: 0.35;
+        }
+      }
+      .pulse-ring {
+        animation: pulseDot 2s ease-in-out infinite;
+      }
+
+      /* Infinite Marquee */
+      .marquee-track {
+        display: flex;
+        width: max-content;
+        animation: marquee 28s linear infinite;
+      }
+      .marquee-wrap:hover .marquee-track {
+        animation-play-state: paused;
+      }
+      @keyframes marquee {
+        from {
+          transform: translateX(0);
+        }
+        to {
+          transform: translateX(-50%);
+        }
+      }
+
+      /* Tactile Project Card */
+      .project-card {
+        transition:
+          transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+          border-color 0.25s ease,
+          box-shadow 0.28s ease;
+      }
+      .project-card:hover {
+        transform: translateY(-6px);
+        border-color: var(--accent);
+        box-shadow: 0 18px 36px -14px rgba(0, 0, 0, 0.28);
+      }
+      html:not(.dark) .project-card:hover {
+        box-shadow: 0 18px 36px -14px rgba(24, 24, 27, 0.12);
+      }
+      .project-card:hover .card-arrow {
+        transform: translate(3px, -3px);
+        color: var(--accent);
+      }
+      .project-card.dimmed {
+        opacity: 0.32;
+        transform: scale(0.985);
+      }
+      .project-card.matched {
+        border-color: var(--amber);
+      }
+
+      /* Interactive Stat Stack Cards */
+      .stat-card {
+        transition:
+          transform 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+          border-color 0.2s ease;
+      }
+      .stat-card:hover {
+        transform: translateY(-3px);
+        border-color: var(--accent);
+      }
+
+      /* Theme Icon Spin */
+      .icon-spin {
+        animation: spinOnce 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+      }
+      @keyframes spinOnce {
+        from {
+          transform: rotate(-180deg) scale(0.7);
+          opacity: 0.4;
+        }
+        to {
+          transform: rotate(0deg) scale(1);
+          opacity: 1;
+        }
+      }
+
+      /* Journey Tab Content Fade */
+      .tab-panel {
+        animation: tabFade 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+      }
+      @keyframes tabFade {
+        from {
+          opacity: 0;
+          transform: translateY(10px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      /* Drawer */
+      #drawer-overlay {
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 0.26s ease;
+      }
+      #drawer-overlay.open {
+        opacity: 1;
+        pointer-events: auto;
+      }
+      #drawer-panel {
+        transform: translateX(100%);
+        transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+      }
+      #drawer-panel.open {
+        transform: translateX(0);
+      }
+
+      /* Form Focus */
+      .field-input {
+        width: 100%;
+        background-color: var(--bg);
+        border: 1px solid var(--border);
+        color: var(--text);
+        border-radius: 12px;
+        padding: 13px 16px;
+        font-size: 0.94rem;
+        outline: none;
+        transition:
+          border-color 0.2s ease,
+          box-shadow 0.2s ease;
+      }
+      .field-input::placeholder {
+        color: var(--muted);
+        opacity: 0.7;
+      }
+      .field-input:focus {
+        border-color: var(--accent);
+        box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.18);
+      }
+      #contact-form button[type="submit"]:disabled {
+        opacity: 0.65;
+        cursor: not-allowed;
+        pointer-events: none;
+      }
+
+      /* Toast */
+      #toast {
+        opacity: 0;
+        transform: translateY(16px) scale(0.96);
+        pointer-events: none;
+        transition:
+          opacity 0.22s ease,
+          transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+      }
+      #toast.show {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+
+      /* Floating Magnetic Button */
+      .btn-magnetic {
+        transition:
+          transform 0.18s cubic-bezier(0.22, 1, 0.36, 1),
+          background-color 0.2s ease,
+          border-color 0.2s ease;
+      }
+    </style>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body class="selection:bg-emerald/25 selection:text-main">
+    <!-- Subtle Ambient Floating Orbs -->
+    <div class="ambient-orb orb-1" aria-hidden="true"></div>
+    <div class="ambient-orb orb-2" aria-hidden="true"></div>
+    <div class="ambient-orb orb-3" aria-hidden="true"></div>
+
+    <!-- Subtle Interactive Background Canvas -->
+    <canvas id="bg-canvas" aria-hidden="true"></canvas>
+
+    <!-- Scroll Progress Bar -->
+    <div id="scroll-progress"></div>
+
+    <!-- Custom Cursor Elements -->
+    <div id="cursor-dot"></div>
+    <div id="cursor-ring"></div>
+
+    <!-- Sticky Top Floating Pill Navigation (Glass-Free, Crisp Solid Surface) -->
+    <header
+      class="fixed top-4 left-0 right-0 z-40 px-4 flex justify-center pointer-events-none"
+    >
+      <nav
+        class="pointer-events-auto surface rounded-full px-3 sm:px-4 py-2 flex items-center gap-2 sm:gap-5 shadow-lg shadow-black/10"
+      >
+        <a
+          href="#top"
+          class="flex items-center gap-2 pl-2 pr-1 font-display font-bold text-sm tracking-tight text-main whitespace-nowrap interactive"
+        >
+          <span class="w-2.5 h-2.5 rounded-full bg-emerald inline-block"></span>
+          <span>CR.</span>
+        </a>
+
+        <div
+          class="hidden sm:flex items-center gap-1 text-xs font-medium text-muted"
+        >
+          <a
+            href="#work"
+            class="px-3 py-1.5 rounded-full hover:text-main hover:bg-[var(--surface-alt)] transition-colors interactive"
+            data-i18n="nav_work"
+            >Work</a
+          >
+          <a
+            href="#journey"
+            class="px-3 py-1.5 rounded-full hover:text-main hover:bg-[var(--surface-alt)] transition-colors interactive"
+            data-i18n="nav_journey"
+            >Journey</a
+          >
+          <a
+            href="#contact"
+            class="px-3 py-1.5 rounded-full hover:text-main hover:bg-[var(--surface-alt)] transition-colors interactive"
+            data-i18n="nav_contact"
+            >Contact</a
+          >
+        </div>
+
+        <div class="flex items-center gap-1.5 pl-1 border-l border-subtle">
+          <button
+            id="lang-btn"
+            type="button"
+            aria-label="Switch language"
+            class="px-2.5 py-1.5 rounded-full font-mono text-[11px] font-medium text-main hover:bg-[var(--surface-alt)] transition-colors interactive whitespace-nowrap"
+          >
+            EN
+          </button>
+          <button
+            id="theme-btn"
+            type="button"
+            aria-label="Switch theme"
+            class="w-8 h-8 rounded-full flex items-center justify-center text-main hover:bg-[var(--surface-alt)] transition-colors interactive"
+          >
+            <span id="theme-icon" class="inline-flex"></span>
+          </button>
+        </div>
+      </nav>
+    </header>
+
+    <main id="top" class="max-w-6xl mx-auto px-5 sm:px-8 pt-28 sm:pt-36">
+      <!-- Centered Editorial Hero Section with Seamless Photo Reveal -->
+      <section class="pb-16 sm:pb-24">
+        <div
+          class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-8 items-center"
+        >
+          <!-- Left Column: Status, Greeting, Name, Typing Role & Primary CTA -->
+          <div
+            class="lg:col-span-4 text-center lg:text-left order-2 lg:order-1"
+          >
+            <!-- Live Status Pill -->
+            <div
+              class="inline-flex items-center gap-2.5 px-3.5 py-1.5 rounded-full surface mb-6"
+            >
+              <span class="relative flex h-2.5 w-2.5">
+                <span
+                  class="pulse-ring absolute inline-flex h-full w-full rounded-full bg-emerald"
+                ></span>
+                <span
+                  class="relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald"
+                ></span>
+              </span>
+              <span
+                class="font-mono text-xs text-muted font-medium"
+                data-i18n="hero_status"
+                >Available for Internship</span
+              >
+            </div>
+
+            <h1
+              id="hero-headline"
+              class="font-display font-bold text-4xl sm:text-5xl lg:text-[3.1rem] leading-[1.05] tracking-[-0.03em] text-main mb-3"
+            >
+              Hi, I'm Cristiano Ronaldo.
+            </h1>
+
+            <!-- Dynamic Typing Role Line -->
+            <div
+              class="font-mono text-sm sm:text-base text-emerald-light font-medium mb-7 min-h-[1.6rem] flex items-center justify-center lg:justify-start"
+            >
+              <span id="typed-role"></span
+              ><span class="typing-cursor" aria-hidden="true"></span>
+            </div>
+
+            <div
+              class="flex flex-wrap items-center justify-center lg:justify-start gap-3"
+            >
+              <a
+                href="#contact"
+                class="btn-magnetic interactive inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-emerald text-white font-semibold text-sm hover:bg-emerald-dark shadow-sm"
+              >
+                <span data-i18n="hero_cta_talk">Let's Talk</span>
+              </a>
+            </div>
+          </div>
+
+          <!-- Center Column: Focal Portrait with Soft Circular Spotlight Reveal -->
+          <div class="lg:col-span-4 flex justify-center order-1 lg:order-2">
+            <div class="w-full max-w-[330px] sm:max-w-[360px]">
+              <div id="photo-reveal-wrap" class="photo-reveal-wrap w-full">
+                <div
+                  class="relative w-full aspect-[3/4] flex items-center justify-center"
+                >
+                  <!-- Base Photo (gambar/asli.png) -->
+                  <img
+                    src="gambar/asli.png"
+                    alt="Cristiano Ronaldo"
+                    class="photo-base select-none"
+                    draggable="false"
+                    onerror="
+                      this.style.display = 'none';
+                      this.nextElementSibling.classList.remove('hidden');
+                    "
+                  />
+                  <div
+                    class="hidden absolute inset-0 flex flex-col items-center justify-center text-muted bg-[var(--surface-alt)] rounded-2xl"
+                  >
+                    <span
+                      class="font-display font-bold text-5xl text-emerald tracking-tight mb-1"
+                      >CR</span
+                    >
+                    <span class="font-mono text-[11px] opacity-75"
+                      >gambar/asli.png</span
+                    >
+                  </div>
+
+                  <!-- Alternate Reveal Photo Layer (soft spotlight follows the cursor) -->
+                  <div class="photo-reveal-layer">
+                    <img
+                      src="gambar/hover%20pp.png"
+                      alt="Cristiano Ronaldo Alternate"
+                      class="photo-reveal-img select-none"
+                      draggable="false"
+                      onerror="
+                        this.style.display = 'none';
+                        this.nextElementSibling.classList.remove('hidden');
+                      "
+                    />
+                    <!-- Built-in Stylish Fallback Reveal Pattern when gambar/hover pp.png is not yet added -->
+                    <div
+                      class="hidden absolute inset-0 bg-gradient-to-br from-blue-600/90 via-indigo-700/90 to-slate-900/95 flex flex-col items-center justify-center text-white p-6 text-center"
+                    >
+                      <div
+                        class="w-20 h-20 rounded-full border-2 border-white/40 flex items-center justify-center mb-3 bg-white/10"
+                      >
+                        <span
+                          class="font-display font-bold text-3xl tracking-tight"
+                          >CR</span
+                        >
+                      </div>
+                      <p
+                        class="font-mono text-xs uppercase tracking-widest text-blue-200 mb-1"
+                      >
+                        Alter Ego Layer
+                      </p>
+                      <p class="text-[11px] text-white/80 leading-relaxed">
+                        Tambahkan file
+                        <span class="font-mono font-semibold text-white"
+                          >gambar/hover pp.png</span
+                        >
+                        untuk mengganti tampilan ini
+                      </p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right Column: Bio Summary, Time Info & View Projects CTA -->
+          <div
+            class="lg:col-span-4 text-center lg:text-left order-3 flex flex-col items-center lg:items-start"
+          >
+            <p
+              class="text-sm sm:text-base text-muted leading-relaxed max-w-sm mb-6"
+              data-i18n="hero_desc"
+            >
+              I'm
+              <strong class="text-main font-semibold">Cristiano Ronaldo</strong
+              >, a D4 Software Engineering (TRPL) student at Politeknik Negeri
+              Banyuwangi. I design relational databases, secure RESTful APIs,
+              and production web applications built to last.
+            </p>
+
+            <div
+              class="w-full max-w-sm surface rounded-2xl px-4 py-3 flex items-center justify-between gap-3 mb-6 text-left"
+            >
+              <div>
+                <p
+                  class="font-mono text-[10px] uppercase tracking-wider text-muted"
+                  data-i18n="card_loc_label"
+                >
+                  Based in
+                </p>
+                <p class="font-display font-semibold text-sm text-main">
+                  Banyuwangi, ID
+                </p>
+              </div>
+              <div class="text-right">
+                <p
+                  class="font-mono text-[10px] uppercase tracking-wider text-muted"
+                  data-i18n="card_time_label"
+                >
+                  Local Time
+                </p>
+                <p
+                  id="wib-clock"
+                  class="font-mono text-xs font-semibold text-emerald tabular-nums"
+                >
+                  --:--:-- WIB
+                </p>
+              </div>
+            </div>
+
+            <a
+              href="#work"
+              class="btn-magnetic interactive inline-flex items-center gap-2 px-6 py-3 rounded-xl surface text-main font-semibold text-sm hover:border-emerald"
+            >
+              <span data-i18n="hero_cta_work">View Projects</span>
+              <svg
+                class="w-4 h-4"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2.2"
+                viewBox="0 0 24 24"
+              >
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  d="M5 12h14M13 5l7 7-7 7"
+                />
+              </svg>
+            </a>
+          </div>
+        </div>
+
+        <!-- Compact Featured Stats Row Below Hero -->
+        <div class="grid grid-cols-3 gap-3 sm:gap-5 max-w-2xl mx-auto mt-10">
+          <a
+            href="#work"
+            class="stat-card surface rounded-2xl p-4 interactive block text-center"
+          >
+            <p
+              class="font-display font-bold text-2xl sm:text-3xl text-main leading-none mb-1"
+            >
+              3+
+            </p>
+            <p
+              class="font-mono text-[11px] text-muted leading-snug"
+              data-i18n="stat_projects"
+            >
+              Real &amp; Academic Projects
+            </p>
+          </a>
+          <button
+            type="button"
+            id="jump-certs"
+            class="stat-card surface rounded-2xl p-4 interactive text-center w-full"
+          >
+            <p
+              class="font-display font-bold text-2xl sm:text-3xl text-emerald leading-none mb-1"
+            >
+              4
+            </p>
+            <p
+              class="font-mono text-[11px] text-muted leading-snug"
+              data-i18n="stat_certs"
+            >
+              BNSP &amp; MTCNA Certs
+            </p>
+          </button>
+          <a
+            href="#contact"
+            class="stat-card surface rounded-2xl p-4 interactive block text-center"
+          >
+            <p
+              class="font-display font-bold text-2xl sm:text-3xl text-amberwarm leading-none mb-1"
+            >
+              2027
+            </p>
+            <p
+              class="font-mono text-[11px] text-muted leading-snug"
+              data-i18n="stat_ready"
+            >
+              Internship Ready
+            </p>
+          </a>
+        </div>
+      </section>
+    </main>
+
+    <!-- Smooth Infinite Marquee Strip -->
+    <div
+      class="marquee-wrap w-full overflow-hidden border-y border-subtle bg-[var(--surface)] py-4 mb-20 sm:mb-28"
+    >
+      <div
+        class="marquee-track font-mono text-xs sm:text-sm tracking-wide text-muted"
+      >
+        <div class="flex items-center gap-8 pr-8">
+          <span class="text-main font-medium">PHP</span
+          ><span class="text-emerald">•</span>
+          <span class="text-main font-medium">Laravel</span
+          ><span class="text-emerald">•</span> <span>Node.js</span
+          ><span class="text-emerald">•</span> <span>Express</span
+          ><span class="text-emerald">•</span>
+          <span class="text-main font-medium">PostgreSQL</span
+          ><span class="text-emerald">•</span> <span>MySQL</span
+          ><span class="text-emerald">•</span> <span>REST API</span
+          ><span class="text-emerald">•</span>
+          <span class="text-amberwarm font-medium">JWT &amp; RBAC</span
+          ><span class="text-emerald">•</span> <span>Flutter</span
+          ><span class="text-emerald">•</span> <span>Dart</span
+          ><span class="text-emerald">•</span> <span>SQLite</span
+          ><span class="text-emerald">•</span> <span>Docker</span
+          ><span class="text-emerald">•</span>
+        </div>
+        <div class="flex items-center gap-8 pr-8" aria-hidden="true">
+          <span class="text-main font-medium">PHP</span
+          ><span class="text-emerald">•</span>
+          <span class="text-main font-medium">Laravel</span
+          ><span class="text-emerald">•</span> <span>Node.js</span
+          ><span class="text-emerald">•</span> <span>Express</span
+          ><span class="text-emerald">•</span>
+          <span class="text-main font-medium">PostgreSQL</span
+          ><span class="text-emerald">•</span> <span>MySQL</span
+          ><span class="text-emerald">•</span> <span>REST API</span
+          ><span class="text-emerald">•</span>
+          <span class="text-amberwarm font-medium">JWT &amp; RBAC</span
+          ><span class="text-emerald">•</span> <span>Flutter</span
+          ><span class="text-emerald">•</span> <span>Dart</span
+          ><span class="text-emerald">•</span> <span>SQLite</span
+          ><span class="text-emerald">•</span> <span>Docker</span
+          ><span class="text-emerald">•</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="max-w-6xl mx-auto px-5 sm:px-8 space-y-24 sm:space-y-32 pb-24">
+      <!-- Selected Projects Showcase -->
+      <section id="work" class="reveal scroll-mt-24">
+        <div
+          class="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-8"
+        >
+          <div>
+            <span
+              class="font-mono text-xs uppercase tracking-widest text-emerald font-medium block mb-2"
+              data-i18n="work_kicker"
+              >Selected Work</span
+            >
+            <h2
+              class="font-display font-bold text-3xl sm:text-4xl tracking-[-0.03em] text-main"
+              data-i18n="work_title"
+            >
+              Featured Projects
+            </h2>
+          </div>
+
+          <!-- Category Filter Buttons -->
+          <div id="category-filters" class="flex flex-wrap gap-2">
+            <button
+              type="button"
+              data-cat="all"
+              class="cat-btn interactive px-4 py-2 rounded-full text-xs font-medium bg-emerald text-white transition-all"
+              data-i18n="filter_all"
+            >
+              All
+            </button>
+            <button
+              type="button"
+              data-cat="fullstack"
+              class="cat-btn interactive px-4 py-2 rounded-full text-xs font-medium surface text-muted hover:text-main transition-all"
+            >
+              Full-Stack
+            </button>
+            <button
+              type="button"
+              data-cat="mobile"
+              class="cat-btn interactive px-4 py-2 rounded-full text-xs font-medium surface text-muted hover:text-main transition-all"
+            >
+              Mobile
+            </button>
+            <button
+              type="button"
+              data-cat="backend"
+              class="cat-btn interactive px-4 py-2 rounded-full text-xs font-medium surface text-muted hover:text-main transition-all"
+            >
+              Backend
+            </button>
+          </div>
+        </div>
+
+        <!-- Interactive Skill Highlight Pills -->
+        <div class="flex flex-wrap items-center gap-2 mb-10">
+          <span
+            class="font-mono text-[11px] uppercase tracking-wider text-muted mr-1"
+            data-i18n="highlight_label"
+            >Highlight stack:</span
+          >
+          <button
+            type="button"
+            data-skill="Laravel"
+            class="skill-pill interactive px-3 py-1 rounded-lg surface text-xs font-mono text-muted hover:text-main hover:border-amberwarm transition-all"
+          >
+            Laravel
+          </button>
+          <button
+            type="button"
+            data-skill="MySQL"
+            class="skill-pill interactive px-3 py-1 rounded-lg surface text-xs font-mono text-muted hover:text-main hover:border-amberwarm transition-all"
+          >
+            MySQL
+          </button>
+          <button
+            type="button"
+            data-skill="Node.js"
+            class="skill-pill interactive px-3 py-1 rounded-lg surface text-xs font-mono text-muted hover:text-main hover:border-amberwarm transition-all"
+          >
+            Node.js
+          </button>
+          <button
+            type="button"
+            data-skill="PostgreSQL"
+            class="skill-pill interactive px-3 py-1 rounded-lg surface text-xs font-mono text-muted hover:text-main hover:border-amberwarm transition-all"
+          >
+            PostgreSQL
+          </button>
+          <button
+            type="button"
+            data-skill="JWT"
+            class="skill-pill interactive px-3 py-1 rounded-lg surface text-xs font-mono text-muted hover:text-main hover:border-amberwarm transition-all"
+          >
+            JWT
+          </button>
+          <button
+            type="button"
+            data-skill="Flutter"
+            class="skill-pill interactive px-3 py-1 rounded-lg surface text-xs font-mono text-muted hover:text-main hover:border-amberwarm transition-all"
+          >
+            Flutter
+          </button>
+          <button
+            type="button"
+            data-skill="SQLite"
+            class="skill-pill interactive px-3 py-1 rounded-lg surface text-xs font-mono text-muted hover:text-main hover:border-amberwarm transition-all"
+          >
+            SQLite
+          </button>
+        </div>
+
+        <!-- Project Cards Grid -->
+        <div
+          id="projects-grid"
+          class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"
+        ></div>
+      </section>
+
+      <!-- Interactive Journey & Credentials (Animated Tab Switcher) -->
+      <section id="journey" class="reveal scroll-mt-24">
+        <div
+          class="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10"
+        >
+          <div>
+            <span
+              class="font-mono text-xs uppercase tracking-widest text-emerald font-medium block mb-2"
+              data-i18n="journey_kicker"
+              >Background</span
+            >
+            <h2
+              class="font-display font-bold text-3xl sm:text-4xl tracking-[-0.03em] text-main"
+              data-i18n="journey_title"
+            >
+              Journey &amp; Credentials
+            </h2>
+          </div>
+
+          <!-- Tabs -->
+          <div class="inline-flex p-1.5 rounded-2xl surface self-start">
+            <button
+              type="button"
+              data-tab="exp"
+              class="journey-tab interactive px-4 py-2 rounded-xl text-xs font-semibold bg-emerald text-white transition-all"
+              data-i18n="tab_exp"
+            >
+              Experience &amp; Edu
+            </button>
+            <button
+              type="button"
+              data-tab="certs"
+              class="journey-tab interactive px-4 py-2 rounded-xl text-xs font-semibold text-muted hover:text-main transition-all"
+              data-i18n="tab_certs"
+            >
+              Certifications
+            </button>
+            <button
+              type="button"
+              data-tab="skills"
+              class="journey-tab interactive px-4 py-2 rounded-xl text-xs font-semibold text-muted hover:text-main transition-all"
+              data-i18n="tab_skills"
+            >
+              Skills Matrix
+            </button>
+          </div>
+        </div>
+
+        <!-- Dynamic Tab Content -->
+        <div id="journey-content"></div>
+      </section>
+
+      <!-- Interactive Contact Section -->
+      <section id="contact" class="reveal scroll-mt-24">
+        <div class="surface rounded-3xl p-7 sm:p-10 lg:p-12">
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12">
+            <!-- Left: Direct Channels -->
+            <div class="lg:col-span-5 flex flex-col justify-between gap-8">
+              <div>
+                <span
+                  class="font-mono text-xs uppercase tracking-widest text-emerald font-medium block mb-2"
+                  data-i18n="contact_kicker"
+                  >Get in Touch</span
+                >
+                <h2
+                  class="font-display font-bold text-3xl sm:text-4xl tracking-[-0.03em] text-main mb-4"
+                  data-i18n="contact_title"
+                >
+                  Let's build something reliable together.
+                </h2>
+                <p
+                  class="text-sm sm:text-base text-muted leading-relaxed"
+                  data-i18n="contact_desc"
+                >
+                  Open to backend &amp; full-stack web developer internships,
+                  collaborative projects, or a quick tech chat.
+                </p>
+              </div>
+
+              <div class="space-y-3">
+                <!-- Email Copy Card -->
+                <div
+                  class="surface-alt rounded-2xl p-4 flex items-center justify-between gap-3"
+                >
+                  <div class="min-w-0">
+                    <p
+                      class="font-mono text-[11px] uppercase tracking-wider text-muted mb-0.5"
+                    >
+                      Email
+                    </p>
+                    <p class="text-sm font-medium text-main truncate">
+                      cristianoronaldosann@gmail.com
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    data-copy="cristianoronaldosann@gmail.com"
+                    class="copy-btn interactive shrink-0 px-3 py-2 rounded-xl surface text-xs font-mono text-main hover:border-emerald transition-all inline-flex items-center gap-1.5"
+                  >
+                    <span class="copy-label">Copy</span>
+                  </button>
+                </div>
+
+                <!-- Phone Copy Card -->
+                <div
+                  class="surface-alt rounded-2xl p-4 flex items-center justify-between gap-3"
+                >
+                  <div class="min-w-0">
+                    <p
+                      class="font-mono text-[11px] uppercase tracking-wider text-muted mb-0.5"
+                      data-i18n="contact_phone"
+                    >
+                      Phone
+                    </p>
+                    <p class="font-mono text-sm font-medium text-main">
+                      +62 812-5334-7412
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    data-copy="+6281253347412"
+                    class="copy-btn interactive shrink-0 px-3 py-2 rounded-xl surface text-xs font-mono text-main hover:border-emerald transition-all inline-flex items-center gap-1.5"
+                  >
+                    <span class="copy-label">Copy</span>
+                  </button>
+                </div>
+
+                <!-- Handle Display (no external URL) -->
+                <div
+                  class="surface-alt rounded-2xl p-4 flex items-center justify-between gap-3"
+                >
+                  <div>
+                    <p
+                      class="font-mono text-[11px] uppercase tracking-wider text-muted mb-0.5"
+                    >
+                      GitHub
+                    </p>
+                    <p class="font-mono text-sm font-medium text-main">
+                      @CrisKyun
+                    </p>
+                  </div>
+                  <span
+                    class="px-2.5 py-1 rounded-lg bg-emerald/15 text-emerald font-mono text-[11px] font-medium"
+                  >
+                    Handle
+                  </span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Right: Interactive Form -->
+            <div class="lg:col-span-7">
+              <form id="contact-form" class="space-y-5" novalidate>
+                <!-- Web3Forms: forwards every valid submission straight to email -->
+                <input
+                  type="hidden"
+                  name="access_key"
+                  value="00095879-d7af-4978-9161-d0737a97c6df"
+                />
+                <input
+                  type="hidden"
+                  name="from_name"
+                  value="Portofolio Cristiano Ronaldo"
+                />
+                <input
+                  type="hidden"
+                  name="subject"
+                  value="Pesan Baru dari Website Portofolio"
+                />
+                <input
+                  type="checkbox"
+                  name="botcheck"
+                  class="hidden"
+                  style="display: none"
+                  tabindex="-1"
+                  autocomplete="off"
+                  aria-hidden="true"
+                />
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                  <div>
+                    <label
+                      for="f-name"
+                      class="block font-mono text-xs text-muted mb-2"
+                      data-i18n="form_name"
+                      >Name</label
+                    >
+                    <input
+                      id="f-name"
+                      name="name"
+                      type="text"
+                      required
+                      placeholder="Your name"
+                      data-i18n-ph="form_name_ph"
+                      class="field-input interactive"
+                    />
+                  </div>
+                  <div>
+                    <label
+                      for="f-email"
+                      class="block font-mono text-xs text-muted mb-2"
+                      data-i18n="form_email"
+                      >Email</label
+                    >
+                    <input
+                      id="f-email"
+                      name="email"
+                      type="email"
+                      required
+                      placeholder="you@example.com"
+                      class="field-input interactive"
+                    />
+                  </div>
+                </div>
+                <div>
+                  <label
+                    for="f-message"
+                    class="block font-mono text-xs text-muted mb-2"
+                    data-i18n="form_message"
+                    >Message</label
+                  >
+                  <textarea
+                    id="f-message"
+                    name="message"
+                    rows="5"
+                    required
+                    placeholder="Tell me about your internship or project..."
+                    data-i18n-ph="form_message_ph"
+                    class="field-input interactive resize-none"
+                  ></textarea>
+                </div>
+                <button
+                  type="submit"
+                  class="btn-magnetic interactive w-full sm:w-auto px-8 py-3.5 rounded-xl bg-emerald text-white font-semibold text-sm hover:bg-emerald-dark inline-flex items-center justify-center gap-2"
+                >
+                  <span data-i18n="form_send">Send Message</span>
+                  <svg
+                    class="w-4 h-4"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2.2"
+                    viewBox="0 0 24 24"
+                  >
+                    <path
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      d="M5 12h14M13 5l7 7-7 7"
+                    />
+                  </svg>
+                </button>
+              </form>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Footer -->
+      <footer
+        class="pt-4 border-t border-subtle flex flex-col sm:flex-row items-center justify-between gap-4 font-mono text-xs text-muted"
+      >
+        <span>© 2026 Cristiano Ronaldo — Banyuwangi, East Java</span>
+        <span data-i18n="footer_role"
+          >Full-Stack Web Developer (Backend-Focused)</span
+        >
+      </footer>
+    </div>
+
+    <!-- Slide-Over Project Detail Drawer -->
+    <div id="drawer-overlay" class="fixed inset-0 z-50 bg-black/65">
+      <aside
+        id="drawer-panel"
+        role="dialog"
+        aria-modal="true"
+        class="absolute top-0 right-0 h-full w-full max-w-xl bg-[var(--surface)] border-l border-subtle flex flex-col overflow-y-auto shadow-2xl"
+      >
+        <div
+          class="p-6 sm:p-8 border-b border-subtle flex items-center justify-between sticky top-0 bg-[var(--surface)] z-10"
+        >
+          <span
+            id="d-badge"
+            class="px-3 py-1 rounded-full bg-emerald/15 text-emerald font-mono text-xs font-medium"
+          ></span>
+          <button
+            id="drawer-close"
+            type="button"
+            class="interactive w-9 h-9 rounded-full surface-alt flex items-center justify-center text-main hover:border-emerald transition-colors"
+            aria-label="Close modal"
+          >
+            <svg
+              class="w-4 h-4"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2.2"
+              viewBox="0 0 24 24"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                d="M6 18L18 6M6 6l12 12"
+              />
+            </svg>
+          </button>
+        </div>
+
+        <div class="p-6 sm:p-8 space-y-8 flex-1">
+          <div
+            id="d-visual"
+            class="rounded-2xl overflow-hidden border border-subtle h-44"
+          ></div>
+
+          <div>
+            <h3
+              id="d-title"
+              class="font-display font-bold text-2xl sm:text-3xl tracking-[-0.02em] text-main mb-2"
+            ></h3>
+            <p id="d-role" class="font-mono text-xs text-muted"></p>
+          </div>
+
+          <div class="space-y-2">
+            <h4
+              class="font-mono text-xs uppercase tracking-wider text-emerald font-medium"
+              data-i18n="drawer_overview"
+            >
+              Architecture Overview
+            </h4>
+            <p
+              id="d-overview"
+              class="text-sm sm:text-base leading-relaxed text-main"
+            ></p>
+          </div>
+
+          <div class="space-y-3">
+            <h4
+              class="font-mono text-xs uppercase tracking-wider text-emerald font-medium"
+              data-i18n="drawer_highlights"
+            >
+              Key Engineering Highlights
+            </h4>
+            <ul
+              id="d-highlights"
+              class="space-y-2.5 text-sm text-muted leading-relaxed"
+            ></ul>
+          </div>
+
+          <div class="space-y-3">
+            <h4
+              class="font-mono text-xs uppercase tracking-wider text-emerald font-medium"
+              data-i18n="drawer_stack"
+            >
+              Tech Stack
+            </h4>
+            <div id="d-stack" class="flex flex-wrap gap-2"></div>
+          </div>
+        </div>
+
+        <div class="p-6 sm:p-8 border-t border-subtle">
+          <a
+            href="#contact"
+            id="drawer-cta"
+            class="interactive w-full inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl bg-emerald text-white font-semibold text-sm hover:bg-emerald-dark"
+          >
+            <span data-i18n="drawer_cta">Discuss this project</span>
+            <svg
+              class="w-4 h-4"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2.2"
+              viewBox="0 0 24 24"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                d="M5 12h14M13 5l7 7-7 7"
+              />
+            </svg>
+          </a>
+        </div>
+      </aside>
+    </div>
+
+    <!-- Toast Notification -->
+    <div
+      id="toast"
+      class="fixed bottom-6 right-6 z-50 surface rounded-2xl px-5 py-3.5 shadow-xl flex items-center gap-3 font-mono text-xs text-main"
+    >
+      <span class="w-2 h-2 rounded-full bg-emerald shrink-0"></span>
+      <span id="toast-msg"></span>
+    </div>
+
+    <script>
+      // ---------- Scroll Progress Bar ----------
+      const progressEl = document.getElementById("scroll-progress");
+      window.addEventListener(
+        "scroll",
+        () => {
+          const scrolled = window.scrollY;
+          const max =
+            document.documentElement.scrollHeight - window.innerHeight;
+          progressEl.style.width =
+            max > 0 ? `${(scrolled / max) * 100}%` : "0%";
+        },
+        { passive: true },
+      );
+
+      // ---------- Custom Smooth Cursor (Desktop) ----------
+      const dot = document.getElementById("cursor-dot");
+      const ring = document.getElementById("cursor-ring");
+      let mouseX = -100,
+        mouseY = -100,
+        ringX = -100,
+        ringY = -100;
+
+      if (window.matchMedia("(hover: hover) and (pointer: fine)").matches) {
+        window.addEventListener("mousemove", (e) => {
+          mouseX = e.clientX;
+          mouseY = e.clientY;
+          dot.style.left = `${mouseX}px`;
+          dot.style.top = `${mouseY}px`;
+        });
+
+        function animateRing() {
+          ringX += (mouseX - ringX) * 0.16;
+          ringY += (mouseY - ringY) * 0.16;
+          ring.style.left = `${ringX}px`;
+          ring.style.top = `${ringY}px`;
+          requestAnimationFrame(animateRing);
+        }
+        animateRing();
+
+        document.addEventListener("mouseover", (e) => {
+          if (e.target.closest("a, button, .interactive, .project-card")) {
+            document.body.classList.add("cursor-hover");
+          }
+        });
+        document.addEventListener("mouseout", (e) => {
+          if (e.target.closest("a, button, .interactive, .project-card")) {
+            document.body.classList.remove("cursor-hover");
+          }
+        });
+      }
+
+      // ---------- Magnetic CTA Buttons ----------
+      document.querySelectorAll(".btn-magnetic").forEach((btn) => {
+        btn.addEventListener("mousemove", (e) => {
+          const rect = btn.getBoundingClientRect();
+          const x = (e.clientX - rect.left - rect.width / 2) * 0.18;
+          const y = (e.clientY - rect.top - rect.height / 2) * 0.18;
+          btn.style.transform = `translate(${x}px, ${y}px)`;
+        });
+        btn.addEventListener("mouseleave", () => {
+          btn.style.transform = "translate(0, 0)";
+        });
+      });
+
+      // ---------- Live WIB Clock ----------
+      function updateClock() {
+        try {
+          const fmt = new Intl.DateTimeFormat("en-GB", {
+            timeZone: "Asia/Jakarta",
+            hour: "2-digit",
+            minute: "2-digit",
+            second: "2-digit",
+            hour12: false,
+          });
+          document.getElementById("wib-clock").textContent =
+            `${fmt.format(new Date())} WIB`;
+        } catch (e) {
+          document.getElementById("wib-clock").textContent = "WIB";
+        }
+      }
+      updateClock();
+      setInterval(updateClock, 1000);
+
+      // ---------- Theme Switcher ----------
+      const html = document.documentElement;
+      const themeBtn = document.getElementById("theme-btn");
+      const themeIcon = document.getElementById("theme-icon");
+
+      const sunSVG = `<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path stroke-linecap="round" d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32l1.41-1.41"/></svg>`;
+      const moonSVG = `<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"/></svg>`;
+
+      function renderThemeIcon() {
+        themeIcon.innerHTML = html.classList.contains("dark")
+          ? sunSVG
+          : moonSVG;
+        themeIcon.classList.remove("icon-spin");
+        void themeIcon.offsetWidth;
+        themeIcon.classList.add("icon-spin");
+      }
+
+      if (localStorage.getItem("cr_theme") === "light") {
+        html.classList.remove("dark");
+      }
+      renderThemeIcon();
+
+      themeBtn.addEventListener("click", () => {
+        html.classList.toggle("dark");
+        localStorage.setItem(
+          "cr_theme",
+          html.classList.contains("dark") ? "dark" : "light",
+        );
+        renderThemeIcon();
+      });
+
+      // ---------- Translations (EN / ID) ----------
+      let lang = localStorage.getItem("cr_lang") || "en";
+      const langBtn = document.getElementById("lang-btn");
+
+      const i18n = {
+        en: {
+          nav_work: "Work",
+          nav_journey: "Journey",
+          nav_contact: "Contact",
+          hero_status: "Available for Internship",
+          hero_headline: "Hi, I'm Cristiano Ronaldo.",
+          photo_hint: "Hover photo to reveal",
+          hero_desc:
+            'I\'m <strong class="text-main font-semibold">Cristiano Ronaldo</strong>, a D4 Software Engineering (TRPL) student at Politeknik Negeri Banyuwangi. I design relational databases, secure RESTful APIs, and production web applications built to last.',
+          hero_cta_work: "View Projects",
+          hero_cta_talk: "Let's Talk",
+          card_loc_label: "Based in",
+          card_time_label: "Local Time",
+          card_focus_label: "Current Focus",
+          card_focus_val: "D4 TRPL · Politeknik Negeri Banyuwangi",
+          stat_projects: "Real & Academic Projects",
+          stat_certs: "BNSP & MTCNA Certs",
+          stat_ready: "Internship Ready",
+          work_kicker: "Selected Work",
+          work_title: "Featured Projects",
+          filter_all: "All",
+          highlight_label: "Highlight stack:",
+          journey_kicker: "Background",
+          journey_title: "Journey & Credentials",
+          tab_exp: "Experience & Edu",
+          tab_certs: "Certifications",
+          tab_skills: "Skills Matrix",
+          contact_kicker: "Get in Touch",
+          contact_title: "Let's build something reliable together.",
+          contact_desc:
+            "Open to backend & full-stack web developer internships, collaborative projects, or a quick tech chat.",
+          contact_phone: "Phone",
+          form_name: "Name",
+          form_name_ph: "Your name",
+          form_email: "Email",
+          form_message: "Message",
+          form_message_ph: "Tell me about your internship or project...",
+          form_send: "Send Message",
+          form_sending: "Sending...",
+          footer_role: "Full-Stack Web Developer (Backend-Focused)",
+          drawer_overview: "Architecture Overview",
+          drawer_highlights: "Key Engineering Highlights",
+          drawer_stack: "Tech Stack",
+          drawer_cta: "Discuss this project",
+          toast_copy: "Copied to clipboard!",
+          toast_err: "Please complete all fields with a valid email.",
+          toast_ok: "Message sent! Thanks for reaching out.",
+          toast_fail:
+            "Message failed to send. Please try again or email me directly.",
+        },
+        id: {
+          nav_work: "Proyek",
+          nav_journey: "Perjalanan",
+          nav_contact: "Kontak",
+          hero_status: "Terbuka untuk Magang",
+          hero_headline: "Halo, saya Cristiano Ronaldo.",
+          photo_hint: "Arahkan kursor ke foto",
+          hero_desc:
+            'Saya <strong class="text-main font-semibold">Cristiano Ronaldo</strong>, mahasiswa D4 Teknologi Rekayasa Perangkat Lunak (TRPL) di Politeknik Negeri Banyuwangi. Fokus merancang basis data relasional, RESTful API yang aman, dan aplikasi web yang siap produksi.',
+          hero_cta_work: "Lihat Proyek",
+          hero_cta_talk: "Ayo Diskusi",
+          card_loc_label: "Berbasis di",
+          card_time_label: "Waktu Lokal",
+          card_focus_label: "Fokus Saat Ini",
+          card_focus_val: "D4 TRPL · Politeknik Negeri Banyuwangi",
+          stat_projects: "Proyek Nyata & Akademik",
+          stat_certs: "Sertifikasi BNSP & MTCNA",
+          stat_ready: "Siap Magang",
+          work_kicker: "Karya Pilihan",
+          work_title: "Proyek Unggulan",
+          filter_all: "Semua",
+          highlight_label: "Sorot stack:",
+          journey_kicker: "Latar Belakang",
+          journey_title: "Perjalanan & Kredensial",
+          tab_exp: "Pengalaman & Studi",
+          tab_certs: "Sertifikasi",
+          tab_skills: "Matriks Keahlian",
+          contact_kicker: "Hubungi Saya",
+          contact_title: "Mari bangun sistem yang andal bersama.",
+          contact_desc:
+            "Terbuka untuk kesempatan magang backend & full-stack web developer, kolaborasi proyek, atau sekadar diskusi teknologi.",
+          contact_phone: "Telepon",
+          form_name: "Nama",
+          form_name_ph: "Nama lengkap Anda",
+          form_email: "Email",
+          form_message: "Pesan",
+          form_message_ph:
+            "Ceritakan tentang peluang magang atau proyek Anda...",
+          form_send: "Kirim Pesan",
+          form_sending: "Mengirim...",
+          footer_role: "Full-Stack Web Developer (Fokus Backend)",
+          drawer_overview: "Ringkasan Arsitektur",
+          drawer_highlights: "Sorotan Teknis Utama",
+          drawer_stack: "Teknologi",
+          drawer_cta: "Diskusikan proyek ini",
+          toast_copy: "Berhasil disalin ke papan klip!",
+          toast_err: "Mohon lengkapi semua kolom dengan email yang valid.",
+          toast_ok: "Pesan terkirim! Terima kasih sudah menghubungi.",
+          toast_fail:
+            "Pesan gagal dikirim. Silakan coba lagi atau kirim email langsung.",
+        },
+      };
+
+      function renderHeroHeadline(text) {
+        const h1 = document.getElementById("hero-headline");
+        h1.innerHTML = text
+          .split(" ")
+          .map((word, idx) => {
+            const clean = word.replace(/[^a-zA-Z]/g, "").toLowerCase();
+            if (
+              clean === "hi," ||
+              clean === "hi" ||
+              clean === "i'm" ||
+              clean === "im" ||
+              clean === "halo" ||
+              clean === "saya"
+            ) {
+              return `<span class="hero-word text-muted font-medium" style="animation-delay:${idx * 0.055}s">${word}</span>`;
+            }
+            if (clean === "ronaldo") {
+              return `<span class="hero-word bg-gradient-to-r from-blue-400 via-sky-400 to-cyan-300 bg-clip-text text-transparent" style="animation-delay:${idx * 0.055}s">${word}</span>`;
+            }
+            return `<span class="hero-word text-main" style="animation-delay:${idx * 0.055}s">${word}</span>`;
+          })
+          .join(" ");
+      }
+
+      // ---------- Custom SVG Thumbnails per Project ----------
+      const projectSVGs = {
+        rediswangi: `<svg viewBox="0 0 400 176" class="w-full h-full" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Ilustrasi antrean online RedisWangi" style="background:#dbeafe"><rect x="40" y="34" width="320" height="128" rx="8" fill="#ffffff"/><image href="data:image/png;base64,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" x="50" y="40" width="20" height="20"/><text x="76" y="54" font-size="11" fill="#1e40af" font-weight="700" font-family="system-ui,sans-serif" >RedisWangi</text><text x="350" y="54" font-size="8" fill="#64748b" font-weight="400" font-family="system-ui,sans-serif" text-anchor="end">Antrean hari ini</text><rect x="50" y="68" width="90" height="82" rx="6" fill="#2563eb"/><text x="95" y="86" font-size="8" fill="#fff" font-weight="400" font-family="system-ui,sans-serif" text-anchor="middle">Sedang dilayani</text><text x="95" y="122" font-size="26" fill="#fff" font-weight="700" font-family="system-ui,sans-serif" text-anchor="middle">A-07</text><text x="95" y="140" font-size="7" fill="#dbeafe" font-weight="400" font-family="system-ui,sans-serif" text-anchor="middle">Estimasi 10 menit</text><rect x="148" y="68" width="202" height="24" rx="6" fill="#eff6ff"/><text x="158" y="83" font-size="9" fill="#0f172a" font-weight="400" font-family="system-ui,sans-serif" >A-08  Pasien A</text><text x="342" y="83" font-size="8" fill="#1d4ed8" font-weight="600" font-family="system-ui,sans-serif" text-anchor="end">Menunggu</text><rect x="148" y="97" width="202" height="24" rx="6" fill="#eff6ff"/><text x="158" y="112" font-size="9" fill="#0f172a" font-weight="400" font-family="system-ui,sans-serif" >A-09  Pasien B</text><text x="342" y="112" font-size="8" fill="#1d4ed8" font-weight="600" font-family="system-ui,sans-serif" text-anchor="end">Menunggu</text><rect x="148" y="126" width="202" height="24" rx="6" fill="#eff6ff"/><text x="158" y="141" font-size="9" fill="#0f172a" font-weight="400" font-family="system-ui,sans-serif" >A-10  Pasien C</text><text x="342" y="141" font-size="8" fill="#1d4ed8" font-weight="600" font-family="system-ui,sans-serif" text-anchor="end">Terdaftar</text><text x="392" y="170" font-size="7" fill="#64748b" font-weight="400" font-family="system-ui,sans-serif" text-anchor="end">Ilustrasi · data contoh</text></svg>`,
+        ecopatrol: `<svg viewBox="0 0 400 176" class="w-full h-full" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Ilustrasi aplikasi EcoPatrol" style="background:#d1fae5"><rect x="92" y="14" width="100" height="170" rx="14" fill="#0f172a"/><rect x="96" y="18" width="92" height="162" rx="11" fill="#f8fafc"/><text x="102" y="34" font-size="9" fill="#065f46" font-weight="700" font-family="system-ui,sans-serif" >Dashboard</text><rect x="102" y="42" width="38" height="30" rx="6" fill="#d1fae5"/><rect x="144" y="42" width="38" height="30" rx="6" fill="#fef3c7"/><text x="121" y="62" font-size="14" fill="#065f46" font-weight="700" font-family="system-ui,sans-serif" text-anchor="middle">8</text><text x="163" y="62" font-size="14" fill="#92400e" font-weight="700" font-family="system-ui,sans-serif" text-anchor="middle">3</text><rect x="102" y="80" width="80" height="23" rx="6" fill="#fff"/><circle cx="110" cy="91" r="3.5" fill="#f59e0b"/><text x="118" y="94" font-size="7" fill="#0f172a" font-weight="400" font-family="system-ui,sans-serif" >Sampah liar</text><rect x="102" y="108" width="80" height="23" rx="6" fill="#fff"/><circle cx="110" cy="119" r="3.5" fill="#10b981"/><text x="118" y="122" font-size="7" fill="#0f172a" font-weight="400" font-family="system-ui,sans-serif" >Pohon tumbang</text><rect x="102" y="136" width="80" height="23" rx="6" fill="#fff"/><circle cx="110" cy="147" r="3.5" fill="#f59e0b"/><text x="118" y="150" font-size="7" fill="#0f172a" font-weight="400" font-family="system-ui,sans-serif" >Saluran mampet</text><rect x="208" y="14" width="100" height="170" rx="14" fill="#0f172a"/><rect x="212" y="18" width="92" height="162" rx="11" fill="#f8fafc"/><text x="218" y="34" font-size="9" fill="#065f46" font-weight="700" font-family="system-ui,sans-serif" >Lapor insiden</text><rect x="218" y="42" width="80" height="48" rx="6" fill="#cbd5e1"/><path d="M226 84l18-22 12 14 9-9 20 17z" fill="#64748b"/><rect x="218" y="96" width="80" height="18" rx="6" fill="#fff"/><text x="224" y="108" font-size="7" fill="#0f172a" font-weight="400" font-family="system-ui,sans-serif" >Sampah liar</text><rect x="218" y="118" width="80" height="18" rx="6" fill="#ecfdf5"/><text x="224" y="130" font-size="7" fill="#065f46" font-weight="400" font-family="system-ui,sans-serif" >GPS -8.21, 114.37</text><rect x="218" y="142" width="80" height="18" rx="6" fill="#059669"/><text x="258" y="154" font-size="8" fill="#fff" font-weight="700" font-family="system-ui,sans-serif" text-anchor="middle">Kirim laporan</text><text x="392" y="170" font-size="7" fill="#64748b" font-weight="400" font-family="system-ui,sans-serif" text-anchor="end">Ilustrasi · data contoh</text></svg>`,
+        backendapi: `<svg viewBox="0 0 400 176" class="w-full h-full" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Daftar endpoint Restaurant Menu API dan Film Management API" style="background:#0f172a"><rect x="18" y="38" width="176" height="120" rx="8" fill="#1e293b"/><text x="28" y="56" font-size="10" fill="#f8fafc" font-weight="700" font-family="system-ui,sans-serif" >Restaurant Menu API</text><text x="28" y="69" font-size="8" fill="#94a3b8" font-weight="400" font-family="system-ui,sans-serif" >PostgreSQL · JWT · Vercel</text><text x="28" y="90" font-size="8" fill="#60a5fa" font-weight="700" font-family="system-ui,sans-serif" >POST</text><text x="70" y="90" font-size="8" fill="#e2e8f0" font-weight="400" font-family="system-ui,sans-serif" >/auth/login</text><text x="28" y="108" font-size="8" fill="#34d399" font-weight="700" font-family="system-ui,sans-serif" >GET</text><text x="70" y="108" font-size="8" fill="#e2e8f0" font-weight="400" font-family="system-ui,sans-serif" >/menu</text><text x="28" y="126" font-size="8" fill="#fbbf24" font-weight="700" font-family="system-ui,sans-serif" >PUT</text><text x="70" y="126" font-size="8" fill="#e2e8f0" font-weight="400" font-family="system-ui,sans-serif" >/menu/:id</text><text x="28" y="144" font-size="8" fill="#f87171" font-weight="700" font-family="system-ui,sans-serif" >DELETE</text><text x="70" y="144" font-size="8" fill="#e2e8f0" font-weight="400" font-family="system-ui,sans-serif" >/menu/:id</text><rect x="206" y="38" width="176" height="120" rx="8" fill="#1e293b"/><text x="216" y="56" font-size="10" fill="#f8fafc" font-weight="700" font-family="system-ui,sans-serif" >Film Management API</text><text x="216" y="69" font-size="8" fill="#94a3b8" font-weight="400" font-family="system-ui,sans-serif" >SQLite · Express</text><text x="216" y="90" font-size="8" fill="#34d399" font-weight="700" font-family="system-ui,sans-serif" >GET</text><text x="258" y="90" font-size="8" fill="#e2e8f0" font-weight="400" font-family="system-ui,sans-serif" >/movies</text><text x="216" y="108" font-size="8" fill="#60a5fa" font-weight="700" font-family="system-ui,sans-serif" >POST</text><text x="258" y="108" font-size="8" fill="#e2e8f0" font-weight="400" font-family="system-ui,sans-serif" >/movies</text><text x="216" y="126" font-size="8" fill="#34d399" font-weight="700" font-family="system-ui,sans-serif" >GET</text><text x="258" y="126" font-size="8" fill="#e2e8f0" font-weight="400" font-family="system-ui,sans-serif" >/directors</text><text x="216" y="144" font-size="8" fill="#f87171" font-weight="700" font-family="system-ui,sans-serif" >DELETE</text><text x="258" y="144" font-size="8" fill="#e2e8f0" font-weight="400" font-family="system-ui,sans-serif" >/directors/:id</text><text x="392" y="170" font-size="7" fill="#64748b" font-weight="400" font-family="system-ui,sans-serif" text-anchor="end">Ilustrasi · data contoh</text></svg>`,
+      };
+
+      // ---------- Projects Data (From CV) ----------
+      const projects = [
+        {
+          id: "rediswangi",
+          category: "fullstack",
+          badge: "Full-Stack · Production",
+          title: {
+            en: "RedisWangi — Medical Record & Online Queue System",
+            id: "RedisWangi — Sistem Rekam Medis & Antrean Online",
+          },
+          role: {
+            en: "Full-Stack Web Developer (Team Project)",
+            id: "Full-Stack Web Developer (Proyek Tim)",
+          },
+          summary: {
+            en: "In real production use at an independent medical practice (TPMD), replacing manual record keeping.",
+            id: "Digunakan langsung di praktik dokter mandiri (TPMD), menggantikan pencatatan manual.",
+          },
+          overview: {
+            en: "Developed in a team as a complete web-based medical record and online queue system now deployed at an independent medical practice (TPMD). Built for reliability, access control, and fast daily clinic operations.",
+            id: "Dikembangkan bersama tim sebagai sistem rekam medis dan antrean online berbasis web yang beroperasi nyata di Tempat Praktik Mandiri Dokter (TPMD). Dirancang untuk keandalan, keamanan akses, dan kecepatan operasional klinik.",
+          },
+          highlights: {
+            en: [
+              "Designed a relational database with 10+ normalized tables.",
+              "Implemented 4-role RBAC middleware, audit logging, login rate limiting, and email password reset.",
+              "Built online queue management with daily doctor quotas and estimated service times.",
+              "Added ICD-10 diagnosis search, vital-sign trend charts, and a scheduled job to deactivate expired patient accounts.",
+            ],
+            id: [
+              "Merancang basis data relasional dengan 10+ tabel ternormalisasi.",
+              "Mengimplementasikan middleware RBAC 4 peran, audit logging, login rate limiting, dan reset password via email.",
+              "Membangun manajemen antrean online dengan kuota dokter harian dan estimasi waktu layanan.",
+              "Menambahkan pencarian diagnosis ICD-10, grafik tren tanda vital, dan scheduled job untuk menonaktifkan akun pasien kedaluwarsa.",
+            ],
+          },
+          stack: [
+            "PHP",
+            "Laravel",
+            "MySQL",
+            "Blade",
+            "Tailwind CSS",
+            "Chart.js",
+            "Git/GitHub",
+          ],
+        },
+        {
+          id: "ecopatrol",
+          category: "mobile",
+          badge: "Mobile · Academic",
+          title: {
+            en: "EcoPatrol — Incident Reporting Mobile App",
+            id: "EcoPatrol — Aplikasi Mobile Pelaporan Insiden",
+          },
+          role: {
+            en: "Mobile Developer (Academic Project)",
+            id: "Mobile Developer (Proyek Akademik)",
+          },
+          summary: {
+            en: "Flutter app for submitting field reports with photo evidence and automatic GPS coordinates.",
+            id: "Aplikasi Flutter untuk pelaporan lapangan lengkap dengan bukti foto dan koordinat GPS otomatis.",
+          },
+          overview: {
+            en: "A cross-platform Flutter mobile application designed for structured incident reporting. Combines local persistence with geolocation permissions and a clean status tracking dashboard.",
+            id: "Aplikasi mobile Flutter yang dirancang untuk pelaporan insiden terstruktur. Menggabungkan penyimpanan lokal dengan manajemen izin lokasi GPS serta dashboard pemantauan status.",
+          },
+          highlights: {
+            en: [
+              "Integrated photo evidence capture and automatic GPS coordinate tagging with runtime permission handling.",
+              "Implemented Riverpod state management and SQLite persistence for full report CRUD.",
+              "Built a pending-to-completed workflow with completion proof and a summary dashboard.",
+            ],
+            id: [
+              "Mengintegrasikan bukti foto dan koordinat GPS otomatis beserta penanganan izin lokasi.",
+              "Mengimplementasikan state management Riverpod dan SQLite untuk CRUD laporan.",
+              "Membangun alur kerja pending-ke-completed dengan bukti penyelesaian dan dashboard ringkasan.",
+            ],
+          },
+          stack: [
+            "Flutter",
+            "Dart",
+            "Riverpod",
+            "SQLite",
+            "Geolocator",
+            "Git/GitHub",
+          ],
+        },
+        {
+          id: "backendapi",
+          category: "backend",
+          badge: "Backend · REST API",
+          title: {
+            en: "Restaurant Menu API & Film Management API",
+            id: "Restaurant Menu API & Film Management API",
+          },
+          role: {
+            en: "Backend Developer (Academic Projects)",
+            id: "Backend Developer (Proyek Akademik)",
+          },
+          summary: {
+            en: "A restaurant menu API with JWT auth on PostgreSQL, and a film and director CRUD API on SQLite.",
+            id: "API menu restoran dengan autentikasi JWT di PostgreSQL, serta API CRUD film dan sutradara di SQLite.",
+          },
+          overview: {
+            en: "Two REST APIs built with Node.js and Express. The restaurant menu API uses PostgreSQL, bcrypt, JWT, and admin-only update and delete routes. The film API manages movies and directors with SQLite.",
+            id: "Dua REST API dengan Node.js dan Express. API menu restoran memakai PostgreSQL, bcrypt, JWT, serta ubah dan hapus khusus admin. API film mengelola data film dan sutradara dengan SQLite.",
+          },
+          highlights: {
+            en: [
+              "Built CRUD endpoints for menu items (PostgreSQL) and for movies and directors (SQLite).",
+              "Implemented JWT authentication and bcrypt password hashing.",
+              "Added role-based authorization middleware restricting modification endpoints to admin users.",
+            ],
+            id: [
+              "Membangun endpoint CRUD untuk menu (PostgreSQL) serta film dan sutradara (SQLite).",
+              "Mengimplementasikan autentikasi JWT dan hashing password bcrypt.",
+              "Menambahkan middleware otorisasi berbasis peran untuk membatasi endpoint modifikasi khusus admin.",
+            ],
+          },
+          stack: [
+            "Node.js",
+            "Express",
+            "PostgreSQL",
+            "SQLite",
+            "JWT",
+            "bcrypt",
+            "Vercel",
+          ],
+        },
+      ];
+
+      // ---------- Render Projects Grid ----------
+      let activeCat = "all";
+      let activeSkill = null;
+      const grid = document.getElementById("projects-grid");
+
+      function renderProjects() {
+        const list =
+          activeCat === "all"
+            ? projects
+            : projects.filter((p) => p.category === activeCat);
+
+        grid.innerHTML = list
+          .map((p) => {
+            const isMatched = activeSkill && p.stack.includes(activeSkill);
+            const isDimmed = activeSkill && !isMatched;
+            return `
+          <article data-id="${p.id}"
+            class="project-card interactive surface rounded-2xl overflow-hidden flex flex-col cursor-pointer ${isDimmed ? "dimmed" : ""} ${isMatched ? "matched" : ""}">
+            <div class="h-44 overflow-hidden border-b border-subtle relative">
+              ${projectSVGs[p.id]}
+              <span class="absolute top-3 left-3 px-2.5 py-1 rounded-full bg-zinc-950/85 text-emerald border border-emerald/30 font-mono text-[10px] font-medium">
+                ${p.badge}
+              </span>
+            </div>
+            <div class="p-6 flex flex-col flex-1">
+              <div class="flex items-start justify-between gap-3 mb-2">
+                <h3 class="font-display font-bold text-lg leading-snug text-main">${p.title[lang]}</h3>
+                <span class="card-arrow text-muted transition-transform shrink-0 mt-0.5">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M7 17L17 7M17 7H7M17 7v10" />
+                  </svg>
+                </span>
+              </div>
+              <p class="font-mono text-[11px] text-amberwarm mb-3">${p.role[lang]}</p>
+              <p class="text-sm text-muted leading-relaxed mb-5 flex-1">${p.summary[lang]}</p>
+              <div class="flex flex-wrap gap-1.5 pt-4 border-t border-subtle">
+                ${p.stack
+                  .slice(0, 4)
+                  .map(
+                    (s) =>
+                      `<span class="px-2 py-0.5 rounded-md surface-alt font-mono text-[10px] text-main">${s}</span>`,
+                  )
+                  .join("")}
+                ${p.stack.length > 4 ? `<span class="px-2 py-0.5 rounded-md font-mono text-[10px] text-muted">+${p.stack.length - 4}</span>` : ""}
+              </div>
+            </div>
+          </article>
+        `;
+          })
+          .join("");
+
+        grid.querySelectorAll(".project-card").forEach((card) => {
+          card.addEventListener("click", () => {
+            const found = projects.find((p) => p.id === card.dataset.id);
+            if (found) openDrawer(found);
+          });
+        });
+      }
+
+      // Category filter click
+      document.querySelectorAll(".cat-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll(".cat-btn").forEach((b) => {
+            b.classList.remove("bg-emerald", "text-white");
+            b.classList.add("surface", "text-muted");
+          });
+          btn.classList.remove("surface", "text-muted");
+          btn.classList.add("bg-emerald", "text-white");
+          activeCat = btn.dataset.cat;
+          renderProjects();
+        });
+      });
+
+      // Skill highlight click
+      document.querySelectorAll(".skill-pill").forEach((pill) => {
+        pill.addEventListener("click", () => {
+          const s = pill.dataset.skill;
+          if (activeSkill === s) {
+            activeSkill = null;
+            pill.classList.remove("border-amberwarm", "text-amberwarm");
+          } else {
+            document
+              .querySelectorAll(".skill-pill")
+              .forEach((p) =>
+                p.classList.remove("border-amberwarm", "text-amberwarm"),
+              );
+            activeSkill = s;
+            pill.classList.add("border-amberwarm", "text-amberwarm");
+          }
+          renderProjects();
+        });
+      });
+
+      // ---------- Slide-Over Drawer ----------
+      const overlay = document.getElementById("drawer-overlay");
+      const drawer = document.getElementById("drawer-panel");
+
+      function openDrawer(p) {
+        document.getElementById("d-badge").textContent = p.badge;
+        document.getElementById("d-visual").innerHTML = projectSVGs[p.id];
+        document.getElementById("d-title").textContent = p.title[lang];
+        document.getElementById("d-role").textContent = p.role[lang];
+        document.getElementById("d-overview").textContent = p.overview[lang];
+        document.getElementById("d-highlights").innerHTML = p.highlights[lang]
+          .map(
+            (h) =>
+              `<li class="flex gap-3"><span class="text-emerald font-bold">•</span><span>${h}</span></li>`,
+          )
+          .join("");
+        document.getElementById("d-stack").innerHTML = p.stack
+          .map(
+            (s) =>
+              `<span class="px-3 py-1.5 rounded-lg surface-alt font-mono text-xs text-main">${s}</span>`,
+          )
+          .join("");
+        overlay.classList.add("open");
+        drawer.classList.add("open");
+        document.body.style.overflow = "hidden";
+      }
+
+      function closeDrawer() {
+        overlay.classList.remove("open");
+        drawer.classList.remove("open");
+        document.body.style.overflow = "";
+      }
+
+      document
+        .getElementById("drawer-close")
+        .addEventListener("click", closeDrawer);
+      document
+        .getElementById("drawer-cta")
+        .addEventListener("click", closeDrawer);
+      overlay.addEventListener("click", (e) => {
+        if (e.target === overlay) closeDrawer();
+      });
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape") closeDrawer();
+      });
+
+      // ---------- Journey & Credentials Tabs ----------
+      let activeTab = "exp";
+      const journeyContainer = document.getElementById("journey-content");
+
+      function renderJourneyTab(tab) {
+        activeTab = tab;
+        document.querySelectorAll(".journey-tab").forEach((t) => {
+          if (t.dataset.tab === tab) {
+            t.classList.add("bg-emerald", "text-white");
+            t.classList.remove("text-muted");
+          } else {
+            t.classList.remove("bg-emerald", "text-white");
+            t.classList.add("text-muted");
+          }
+        });
+
+        if (tab === "exp") {
+          journeyContainer.innerHTML = `
+          <div class="tab-panel grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div class="surface rounded-2xl p-6 space-y-5">
+              <p class="font-mono text-xs uppercase tracking-widest text-emerald font-medium">${lang === "en" ? "Education" : "Pendidikan"}</p>
+              <div class="space-y-4">
+                <div class="border-l-2 border-emerald pl-4">
+                  <p class="font-mono text-[11px] text-muted">2024 – ${lang === "en" ? "Present" : "Sekarang"}</p>
+                  <h4 class="font-display font-bold text-base text-main">Politeknik Negeri Banyuwangi</h4>
+                  <p class="text-sm text-muted">D4 Teknologi Rekayasa Perangkat Lunak (TRPL)</p>
+                </div>
+                <div class="border-l-2 border-[var(--border-strong)] pl-4">
+                  <p class="font-mono text-[11px] text-muted">2021 – 2024</p>
+                  <h4 class="font-display font-bold text-base text-main">SMK Negeri 1 Glagah</h4>
+                  <p class="text-sm text-muted">Teknik Komputer dan Jaringan (TKJ)</p>
+                </div>
+              </div>
+            </div>
+
+            <div class="surface rounded-2xl p-6 space-y-5">
+              <p class="font-mono text-xs uppercase tracking-widest text-emerald font-medium">${lang === "en" ? "Experience & Organizations" : "Pengalaman & Organisasi"}</p>
+              <div class="space-y-4">
+                <div class="border-l-2 border-amberwarm pl-4">
+                  <p class="font-mono text-[11px] text-muted">2026</p>
+                  <h4 class="font-display font-bold text-base text-main">${lang === "en" ? "Member — Ristek Division" : "Anggota — Divisi Ristek"}</h4>
+                  <p class="text-sm text-muted">HMJBI Organization</p>
+                </div>
+                <div class="border-l-2 border-[var(--border-strong)] pl-4">
+                  <p class="font-mono text-[11px] text-muted">2022 – 2023</p>
+                  <h4 class="font-display font-bold text-base text-main">Content Creator &amp; Web Content Editor (PKL)</h4>
+                  <p class="text-sm text-muted">CV Adzkia Prestasi / Osing Digital</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        `;
+        } else if (tab === "certs") {
+          const certs = [
+            {
+              year: "2025",
+              title: "Junior Web Developer",
+              issuer: "BNSP Competency Certificate",
+            },
+            {
+              year: "2025",
+              title: "Junior Mobile Programmer",
+              issuer: "BNSP Competency Certificate",
+            },
+            {
+              year: "2024",
+              title: "MTCNA (MikroTik Certified Network Associate)",
+              issuer: "MikroTik",
+            },
+            {
+              year: "2024",
+              title: "Competency Test (UKK) — TKJ",
+              issuer: 'SMKN 1 Glagah & PT Lare Osing Ndo ("Very Competent")',
+            },
+          ];
+          journeyContainer.innerHTML = `
+          <div class="tab-panel grid grid-cols-1 sm:grid-cols-2 gap-4">
+            ${certs
+              .map(
+                (c) => `
+              <div class="surface rounded-2xl p-5 flex items-start justify-between gap-4 hover:border-emerald transition-colors">
+                <div>
+                  <h4 class="font-display font-bold text-base text-main mb-1">${c.title}</h4>
+                  <p class="text-xs sm:text-sm text-muted">${c.issuer}</p>
+                </div>
+                <span class="px-2.5 py-1 rounded-lg bg-emerald/15 text-emerald font-mono text-[11px] font-medium shrink-0">${c.year}</span>
+              </div>
+            `,
+              )
+              .join("")}
+          </div>
+        `;
+        } else {
+          const groups = [
+            {
+              name: lang === "en" ? "Core Stack" : "Stack Utama",
+              items: [
+                "PHP",
+                "Laravel",
+                "JavaScript",
+                "Node.js",
+                "Express",
+                "MySQL",
+                "REST API",
+                "Flutter",
+                "Dart",
+                "Git/GitHub",
+              ],
+            },
+            {
+              name: lang === "en" ? "Familiar With" : "Familiar Dengan",
+              items: [
+                "Python",
+                "MongoDB",
+                "Docker",
+                "Riverpod",
+                "SQLite",
+                "PostgreSQL",
+              ],
+            },
+            {
+              name: lang === "en" ? "Engineering" : "Rekayasa Perangkat Lunak",
+              items: [
+                "OOP",
+                "MVC Architecture",
+                "SDLC",
+                "Agile",
+                "Relational DB Design",
+                "RBAC",
+                "JWT",
+              ],
+            },
+          ];
+          journeyContainer.innerHTML = `
+          <div class="tab-panel grid grid-cols-1 md:grid-cols-3 gap-5">
+            ${groups
+              .map(
+                (g) => `
+              <div class="surface rounded-2xl p-6 space-y-4">
+                <p class="font-mono text-xs uppercase tracking-widest text-emerald font-medium">${g.name}</p>
+                <div class="flex flex-wrap gap-2">
+                  ${g.items.map((item) => `<span class="px-2.5 py-1 rounded-lg surface-alt font-mono text-xs text-main">${item}</span>`).join("")}
+                </div>
+              </div>
+            `,
+              )
+              .join("")}
+          </div>
+        `;
+        }
+      }
+
+      document.querySelectorAll(".journey-tab").forEach((btn) => {
+        btn.addEventListener("click", () => renderJourneyTab(btn.dataset.tab));
+      });
+
+      const jumpCertsBtn = document.getElementById("jump-certs");
+      if (jumpCertsBtn) {
+        jumpCertsBtn.addEventListener("click", () => {
+          renderJourneyTab("certs");
+          document
+            .getElementById("journey")
+            .scrollIntoView({ behavior: "smooth" });
+        });
+      }
+
+      // ---------- Typing Role Animation (Synced with EN / ID) ----------
+      const typedRoles = {
+        en: [
+          "Full-Stack Web Developer",
+          "Backend Systems Engineer",
+          "Laravel & Node.js Builder",
+          "Flutter Mobile Developer",
+        ],
+        id: [
+          "Full-Stack Web Developer",
+          "Backend Systems Engineer",
+          "Pengembang Laravel & Node.js",
+          "Mobile Developer Flutter",
+        ],
+      };
+      const typedEl = document.getElementById("typed-role");
+      let typeIdx = 0,
+        charIdx = 0,
+        isDeleting = false,
+        typeTimer = null;
+
+      function tickTyping() {
+        const words = typedRoles[lang] || typedRoles.en;
+        const current = words[typeIdx % words.length];
+
+        if (!isDeleting) {
+          charIdx++;
+          typedEl.textContent = current.slice(0, charIdx);
+          if (charIdx === current.length) {
+            isDeleting = true;
+            typeTimer = setTimeout(tickTyping, 1600);
+            return;
+          }
+        } else {
+          charIdx--;
+          typedEl.textContent = current.slice(0, charIdx);
+          if (charIdx === 0) {
+            isDeleting = false;
+            typeIdx = (typeIdx + 1) % words.length;
+            typeTimer = setTimeout(tickTyping, 320);
+            return;
+          }
+        }
+        typeTimer = setTimeout(tickTyping, isDeleting ? 38 : 72);
+      }
+
+      function resetTyping() {
+        clearTimeout(typeTimer);
+        charIdx = 0;
+        isDeleting = false;
+        typedEl.textContent = "";
+        tickTyping();
+      }
+
+      // ---------- Subtle Sparse Interactive Background Canvas ----------
+      const bgCanvas = document.getElementById("bg-canvas");
+      const ctx = bgCanvas.getContext("2d");
+      let cw = 0,
+        ch = 0,
+        dpr = 1;
+      const bgMouse = { x: -9999, y: -9999 };
+      const NODE_COUNT = 56;
+      const nodes = [];
+      const ripples = [];
+
+      function resizeBgCanvas() {
+        dpr = Math.min(window.devicePixelRatio || 1, 2);
+        cw = document.documentElement.clientWidth;
+        ch = document.documentElement.scrollHeight;
+        bgCanvas.width = Math.floor(cw * dpr);
+        bgCanvas.height = Math.floor(ch * dpr);
+        bgCanvas.style.width = cw + "px";
+        bgCanvas.style.height = ch + "px";
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+
+      function initNodes() {
+        nodes.length = 0;
+        const shapes = ["dot", "ring", "plus", "diamond", "hex"];
+        const bandHeight = ch / NODE_COUNT;
+        for (let i = 0; i < NODE_COUNT; i++) {
+          const baseVx = (Math.random() - 0.5) * 0.34;
+          const baseVy = (Math.random() - 0.5) * 0.34;
+          nodes.push({
+            x: Math.random() * cw,
+            y: i * bandHeight + Math.random() * bandHeight,
+            vx: baseVx,
+            vy: baseVy,
+            baseVx,
+            baseVy,
+            size: 3.5 + Math.random() * 6,
+            shape: shapes[i % shapes.length],
+            rot: Math.random() * Math.PI,
+            vrot: (Math.random() - 0.5) * 0.008,
+          });
+        }
+      }
+
+      window.addEventListener(
+        "mousemove",
+        (e) => {
+          bgMouse.x = e.clientX + window.scrollX;
+          bgMouse.y = e.clientY + window.scrollY;
+        },
+        { passive: true },
+      );
+
+      window.addEventListener("mouseleave", () => {
+        bgMouse.x = -9999;
+        bgMouse.y = -9999;
+      });
+
+      // Interactive click ripple + radial scatter burst
+      window.addEventListener(
+        "click",
+        (e) => {
+          const cx = e.clientX + window.scrollX;
+          const cy = e.clientY + window.scrollY;
+          ripples.push({ x: cx, y: cy, r: 8, alpha: 0.55 });
+
+          const blastRadius = 280;
+          for (let i = 0; i < nodes.length; i++) {
+            const n = nodes[i];
+            const dx = n.x - cx;
+            const dy = n.y - cy;
+            const dist = Math.hypot(dx, dy);
+            if (dist < blastRadius) {
+              const safeDist = Math.max(dist, 8);
+              const force = (1 - dist / blastRadius) * 9.5;
+              n.vx += (dx / safeDist) * force;
+              n.vy += (dy / safeDist) * force;
+              n.vrot += (Math.random() - 0.5) * 0.08;
+            }
+          }
+        },
+        { passive: true },
+      );
+
+      window.addEventListener("resize", () => {
+        resizeBgCanvas();
+      });
+
+      function drawBgCanvas() {
+        ctx.clearRect(0, 0, cw, ch);
+        const isDark = html.classList.contains("dark");
+        const strokeBase = isDark
+          ? "rgba(96, 165, 250, 0.44)"
+          : "rgba(59, 130, 246, 0.38)";
+        const dotBase = isDark
+          ? "rgba(96, 165, 250, 0.54)"
+          : "rgba(37, 99, 235, 0.44)";
+
+        // Draw & animate click ripples
+        for (let i = ripples.length - 1; i >= 0; i--) {
+          const rp = ripples[i];
+          rp.r += 3.4;
+          rp.alpha -= 0.013;
+          if (rp.alpha <= 0) {
+            ripples.splice(i, 1);
+            continue;
+          }
+          ctx.beginPath();
+          ctx.arc(rp.x, rp.y, rp.r, 0, Math.PI * 2);
+          ctx.strokeStyle = isDark
+            ? `rgba(96, 165, 250, ${rp.alpha * 1.15})`
+            : `rgba(59, 130, 246, ${rp.alpha * 0.95})`;
+          ctx.lineWidth = 1.4;
+          ctx.stroke();
+        }
+
+        for (let i = 0; i < nodes.length; i++) {
+          const n = nodes[i];
+          n.x += n.vx;
+          n.y += n.vy;
+          n.rot += n.vrot;
+
+          // Smoothly ease velocity back to gentle ambient drift after click burst
+          n.vx += (n.baseVx - n.vx) * 0.035;
+          n.vy += (n.baseVy - n.vy) * 0.035;
+          n.vrot *= 0.985;
+
+          if (n.x < -20) n.x = cw + 20;
+          if (n.x > cw + 20) n.x = -20;
+          if (n.y < -20) n.y = ch + 20;
+          if (n.y > ch + 20) n.y = -20;
+
+          // Subtle faint links between nearby nodes
+          for (let j = i + 1; j < nodes.length; j++) {
+            const m = nodes[j];
+            const d = Math.hypot(n.x - m.x, n.y - m.y);
+            if (d < 160) {
+              ctx.beginPath();
+              ctx.moveTo(n.x, n.y);
+              ctx.lineTo(m.x, m.y);
+              ctx.strokeStyle = isDark
+                ? `rgba(96, 165, 250, ${(1 - d / 160) * 0.3})`
+                : `rgba(59, 130, 246, ${(1 - d / 160) * 0.24})`;
+              ctx.lineWidth = 1.05;
+              ctx.stroke();
+            }
+          }
+
+          // Subtle mouse repel interaction
+          const dx = n.x - bgMouse.x;
+          const dy = n.y - bgMouse.y;
+          const dist = Math.hypot(dx, dy);
+          if (dist < 175 && dist > 1) {
+            const push = (175 - dist) / 175;
+            n.x += (dx / dist) * push * 0.95;
+            n.y += (dy / dist) * push * 0.95;
+
+            // Faint hairline connecting node to cursor
+            ctx.beginPath();
+            ctx.moveTo(n.x, n.y);
+            ctx.lineTo(bgMouse.x, bgMouse.y);
+            ctx.strokeStyle = isDark
+              ? `rgba(96, 165, 250, ${push * 0.45})`
+              : `rgba(59, 130, 246, ${push * 0.38})`;
+            ctx.lineWidth = 1.2;
+            ctx.stroke();
+          }
+
+          // Draw delicate geometric shape
+          ctx.save();
+          ctx.translate(n.x, n.y);
+          ctx.rotate(n.rot);
+          if (n.shape === "dot") {
+            ctx.beginPath();
+            ctx.arc(0, 0, n.size * 0.62, 0, Math.PI * 2);
+            ctx.fillStyle = dotBase;
+            ctx.fill();
+          } else if (n.shape === "ring") {
+            ctx.beginPath();
+            ctx.arc(0, 0, n.size, 0, Math.PI * 2);
+            ctx.strokeStyle = strokeBase;
+            ctx.lineWidth = 1.35;
+            ctx.stroke();
+          } else if (n.shape === "diamond") {
+            ctx.beginPath();
+            ctx.moveTo(0, -n.size);
+            ctx.lineTo(n.size, 0);
+            ctx.lineTo(0, n.size);
+            ctx.lineTo(-n.size, 0);
+            ctx.closePath();
+            ctx.strokeStyle = strokeBase;
+            ctx.lineWidth = 1.3;
+            ctx.stroke();
+          } else if (n.shape === "hex") {
+            ctx.beginPath();
+            for (let k = 0; k < 6; k++) {
+              const ang = (Math.PI / 3) * k;
+              const px = Math.cos(ang) * n.size * 1.1;
+              const py = Math.sin(ang) * n.size * 1.1;
+              if (k === 0) ctx.moveTo(px, py);
+              else ctx.lineTo(px, py);
+            }
+            ctx.closePath();
+            ctx.strokeStyle = strokeBase;
+            ctx.lineWidth = 1.3;
+            ctx.stroke();
+          } else {
+            ctx.beginPath();
+            ctx.moveTo(-n.size, 0);
+            ctx.lineTo(n.size, 0);
+            ctx.moveTo(0, -n.size);
+            ctx.lineTo(0, n.size);
+            ctx.strokeStyle = strokeBase;
+            ctx.lineWidth = 1.35;
+            ctx.stroke();
+          }
+          ctx.restore();
+        }
+        requestAnimationFrame(drawBgCanvas);
+      }
+
+      resizeBgCanvas();
+      initNodes();
+      drawBgCanvas();
+
+      // ---------- Language Switcher ----------
+      function applyLang(nextLang) {
+        lang = nextLang;
+        localStorage.setItem("cr_lang", lang);
+        document.documentElement.lang = lang;
+        langBtn.textContent = lang.toUpperCase();
+
+        document.querySelectorAll("[data-i18n]").forEach((el) => {
+          const key = el.dataset.i18n;
+          if (i18n[lang][key]) el.innerHTML = i18n[lang][key];
+        });
+        document.querySelectorAll("[data-i18n-ph]").forEach((el) => {
+          const key = el.dataset.i18nPh;
+          if (i18n[lang][key]) el.placeholder = i18n[lang][key];
+        });
+
+        renderHeroHeadline(i18n[lang].hero_headline);
+        resetTyping();
+        renderProjects();
+        renderJourneyTab(activeTab);
+      }
+
+      langBtn.addEventListener("click", () =>
+        applyLang(lang === "en" ? "id" : "en"),
+      );
+
+      // ---------- Scroll Reveal (IntersectionObserver) ----------
+      const observer = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry) => {
+            if (entry.isIntersecting) {
+              entry.target.classList.add("visible");
+              observer.unobserve(entry.target);
+            }
+          });
+        },
+        { threshold: 0.12 },
+      );
+
+      document
+        .querySelectorAll(".reveal")
+        .forEach((el) => observer.observe(el));
+
+      // ---------- Toast ----------
+      let toastTimeout;
+      function showToast(msg) {
+        const toast = document.getElementById("toast");
+        document.getElementById("toast-msg").textContent = msg;
+        clearTimeout(toastTimeout);
+        toast.classList.add("show");
+        toastTimeout = setTimeout(() => toast.classList.remove("show"), 2800);
+      }
+
+      // ---------- Copy to Clipboard with Checkmark Animation ----------
+      document.querySelectorAll(".copy-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const val = btn.dataset.copy;
+          const t = document.createElement("textarea");
+          t.value = val;
+          document.body.appendChild(t);
+          t.select();
+          document.execCommand("copy");
+          document.body.removeChild(t);
+
+          const label = btn.querySelector(".copy-label");
+          label.textContent = "✓ Copied";
+          btn.classList.add("border-emerald", "text-emerald");
+          showToast(i18n[lang].toast_copy);
+          setTimeout(() => {
+            label.textContent = "Copy";
+            btn.classList.remove("border-emerald", "text-emerald");
+          }, 1800);
+        });
+      });
+
+      // ---------- Contact Form (Web3Forms -> Direct Email) ----------
+      const contactForm = document.getElementById("contact-form");
+      if (contactForm) {
+        const submitBtn = contactForm.querySelector('button[type="submit"]');
+        const submitLabel = submitBtn
+          ? submitBtn.querySelector('[data-i18n="form_send"]')
+          : null;
+        let isSending = false;
+
+        contactForm.addEventListener("submit", async (e) => {
+          e.preventDefault();
+          if (isSending) return;
+
+          const name = document.getElementById("f-name").value.trim();
+          const email = document.getElementById("f-email").value.trim();
+          const message = document.getElementById("f-message").value.trim();
+          const okEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+
+          if (!name || !okEmail || !message) {
+            showToast(i18n[lang].toast_err);
+            return;
+          }
+
+          isSending = true;
+          if (submitBtn) submitBtn.disabled = true;
+          if (submitLabel) submitLabel.textContent = i18n[lang].form_sending;
+
+          try {
+            const formData = new FormData(contactForm);
+            formData.set("replyto", email);
+            formData.set(
+              "subject",
+              `Pesan baru dari ${name.replace(/[\r\n]+/g, " ")} - Website Portofolio`,
+            );
+
+            const res = await fetch("https://api.web3forms.com/submit", {
+              method: "POST",
+              headers: { Accept: "application/json" },
+              body: formData,
+            });
+            const data = await res.json().catch(() => ({}));
+
+            if (res.ok && data.success) {
+              showToast(i18n[lang].toast_ok);
+              contactForm.reset();
+            } else {
+              showToast(i18n[lang].toast_fail);
+            }
+          } catch (err) {
+            showToast(i18n[lang].toast_fail);
+          } finally {
+            isSending = false;
+            if (submitBtn) submitBtn.disabled = false;
+            if (submitLabel) submitLabel.textContent = i18n[lang].form_send;
+          }
+        });
+      }
+
+      // ---------- Interactive Photo Reveal (soft spotlight) ----------
+      const photoWrap = document.getElementById("photo-reveal-wrap");
+      if (photoWrap) {
+        const SPOT_RADIUS = 96;
+        const state = { x: 50, y: 45, r: 0 };
+        const target = { x: 50, y: 45, r: 0 };
+        let rafId = null;
+
+        const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
+
+        const renderSpot = () => {
+          rafId = null;
+          state.x += (target.x - state.x) * 0.28;
+          state.y += (target.y - state.y) * 0.28;
+          state.r += (target.r - state.r) * 0.2;
+
+          const settled =
+            Math.abs(target.x - state.x) < 0.05 &&
+            Math.abs(target.y - state.y) < 0.05 &&
+            Math.abs(target.r - state.r) < 0.2;
+
+          if (settled) {
+            state.x = target.x;
+            state.y = target.y;
+            state.r = target.r;
+          }
+
+          photoWrap.style.setProperty("--mx", `${state.x.toFixed(2)}%`);
+          photoWrap.style.setProperty("--my", `${state.y.toFixed(2)}%`);
+          photoWrap.style.setProperty("--mr", `${state.r.toFixed(1)}px`);
+
+          if (!settled) rafId = requestAnimationFrame(renderSpot);
+        };
+
+        const scheduleSpot = () => {
+          if (rafId === null) rafId = requestAnimationFrame(renderSpot);
+        };
+
+        const moveSpot = (clientX, clientY) => {
+          const rect = photoWrap.getBoundingClientRect();
+          if (!rect.width || !rect.height) return;
+
+          const x = clamp(((clientX - rect.left) / rect.width) * 100, 0, 100);
+          const y = clamp(((clientY - rect.top) / rect.height) * 100, 0, 100);
+
+          if (target.r === 0) {
+            // Start exactly under the cursor and let the reveal grow smoothly
+            state.x = x;
+            state.y = y;
+            state.r = 0;
+            photoWrap.style.setProperty("--mx", `${x.toFixed(2)}%`);
+            photoWrap.style.setProperty("--my", `${y.toFixed(2)}%`);
+          }
+
+          target.x = x;
+          target.y = y;
+          target.r = SPOT_RADIUS;
+          scheduleSpot();
+        };
+
+        const hideSpot = () => {
+          target.r = 0;
+          scheduleSpot();
+        };
+
+        photoWrap.addEventListener("pointerenter", (e) =>
+          moveSpot(e.clientX, e.clientY),
+        );
+        photoWrap.addEventListener("pointermove", (e) =>
+          moveSpot(e.clientX, e.clientY),
+        );
+        photoWrap.addEventListener("pointerleave", hideSpot);
+        photoWrap.addEventListener("pointercancel", hideSpot);
+        photoWrap.addEventListener("pointerup", (e) => {
+          if (e.pointerType !== "mouse") hideSpot();
+        });
+      }
+
+      // ---------- Initialize ----------
+      applyLang(lang);
+    </script>
+  </body>
+</html>
