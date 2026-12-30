@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" class="dark">
+<html lang="en">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -17,21 +17,7 @@
 
     <style>
       :root {
-        --bg: #f5f7fb;
-        --surface: #ffffff;
-        --surface-alt: #edf1f8;
-        --border: #dce3ee;
-        --border-strong: #c2cce0;
-        --text: #0f172a;
-        --muted: #526076;
-        --dot: rgba(15, 23, 42, 0.06);
-        --accent: #3b82f6;
-        --accent-light: #60a5fa;
-        --accent-dark: #1d4ed8;
-        --amber: #f59e0b;
-      }
-
-      html.dark {
+        color-scheme: dark;
         --bg: #0e1117;
         --surface: #131822;
         --surface-alt: #1a2130;
@@ -66,12 +52,6 @@
         opacity: 0.34;
         will-change: transform;
         transition: opacity 0.3s ease;
-      }
-      html:not(.dark) .ambient-orb {
-        opacity: 0.24;
-      }
-      html:not(.dark) .ambient-orb {
-        opacity: 0.14;
       }
       @keyframes floatOrbA {
         0%,
@@ -125,13 +105,6 @@
         animation: floatOrbC 22s ease-in-out infinite;
         opacity: 0.26;
       }
-      html:not(.dark) .orb-3 {
-        opacity: 0.16;
-      }
-      html:not(.dark) .orb-3 {
-        opacity: 0.09;
-      }
-
       header,
       footer,
       .marquee-wrap,
@@ -223,14 +196,6 @@
         );
         -webkit-mask-repeat: no-repeat;
         mask-repeat: no-repeat;
-      }
-      /* Hover photo is light-on-black artwork, so only enable the spotlight in dark mode */
-      html:not(.dark) .photo-reveal-layer {
-        display: none;
-      }
-      html:not(.dark) .photo-base {
-        -webkit-mask-image: none;
-        mask-image: none;
       }
 
       html {
@@ -413,9 +378,6 @@
         border-color: var(--accent);
         box-shadow: 0 18px 36px -14px rgba(0, 0, 0, 0.28);
       }
-      html:not(.dark) .project-card:hover {
-        box-shadow: 0 18px 36px -14px rgba(24, 24, 27, 0.12);
-      }
       .project-card:hover .card-arrow {
         transform: translate(3px, -3px);
         color: var(--accent);
@@ -437,21 +399,6 @@
       .stat-card:hover {
         transform: translateY(-3px);
         border-color: var(--accent);
-      }
-
-      /* Theme Icon Spin */
-      .icon-spin {
-        animation: spinOnce 0.45s cubic-bezier(0.22, 1, 0.36, 1);
-      }
-      @keyframes spinOnce {
-        from {
-          transform: rotate(-180deg) scale(0.7);
-          opacity: 0.4;
-        }
-        to {
-          transform: rotate(0deg) scale(1);
-          opacity: 1;
-        }
       }
 
       /* Journey Tab Content Fade */
@@ -601,14 +548,6 @@
             class="px-2.5 py-1.5 rounded-full font-mono text-[11px] font-medium text-main hover:bg-[var(--surface-alt)] transition-colors interactive whitespace-nowrap"
           >
             EN
-          </button>
-          <button
-            id="theme-btn"
-            type="button"
-            aria-label="Switch theme"
-            class="w-8 h-8 rounded-full flex items-center justify-center text-main hover:bg-[var(--surface-alt)] transition-colors interactive"
-          >
-            <span id="theme-icon" class="inline-flex"></span>
           </button>
         </div>
       </nav>
@@ -1502,37 +1441,6 @@
       updateClock();
       setInterval(updateClock, 1000);
 
-      // ---------- Theme Switcher ----------
-      const html = document.documentElement;
-      const themeBtn = document.getElementById("theme-btn");
-      const themeIcon = document.getElementById("theme-icon");
-
-      const sunSVG = `<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path stroke-linecap="round" d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32l1.41-1.41"/></svg>`;
-      const moonSVG = `<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"/></svg>`;
-
-      function renderThemeIcon() {
-        themeIcon.innerHTML = html.classList.contains("dark")
-          ? sunSVG
-          : moonSVG;
-        themeIcon.classList.remove("icon-spin");
-        void themeIcon.offsetWidth;
-        themeIcon.classList.add("icon-spin");
-      }
-
-      if (localStorage.getItem("cr_theme") === "light") {
-        html.classList.remove("dark");
-      }
-      renderThemeIcon();
-
-      themeBtn.addEventListener("click", () => {
-        html.classList.toggle("dark");
-        localStorage.setItem(
-          "cr_theme",
-          html.classList.contains("dark") ? "dark" : "light",
-        );
-        renderThemeIcon();
-      });
-
       // ---------- Translations (EN / ID) ----------
       let lang = localStorage.getItem("cr_lang") || "en";
       const langBtn = document.getElementById("lang-btn");
@@ -2252,13 +2160,8 @@
 
       function drawBgCanvas() {
         ctx.clearRect(0, 0, cw, ch);
-        const isDark = html.classList.contains("dark");
-        const strokeBase = isDark
-          ? "rgba(96, 165, 250, 0.44)"
-          : "rgba(59, 130, 246, 0.38)";
-        const dotBase = isDark
-          ? "rgba(96, 165, 250, 0.54)"
-          : "rgba(37, 99, 235, 0.44)";
+        const strokeBase = "rgba(96, 165, 250, 0.44)";
+        const dotBase = "rgba(96, 165, 250, 0.54)";
 
         // Draw & animate click ripples
         for (let i = ripples.length - 1; i >= 0; i--) {
@@ -2271,9 +2174,7 @@
           }
           ctx.beginPath();
           ctx.arc(rp.x, rp.y, rp.r, 0, Math.PI * 2);
-          ctx.strokeStyle = isDark
-            ? `rgba(96, 165, 250, ${rp.alpha * 1.15})`
-            : `rgba(59, 130, 246, ${rp.alpha * 0.95})`;
+          ctx.strokeStyle = `rgba(96, 165, 250, ${rp.alpha * 1.15})`;
           ctx.lineWidth = 1.4;
           ctx.stroke();
         }
@@ -2302,9 +2203,7 @@
               ctx.beginPath();
               ctx.moveTo(n.x, n.y);
               ctx.lineTo(m.x, m.y);
-              ctx.strokeStyle = isDark
-                ? `rgba(96, 165, 250, ${(1 - d / 160) * 0.3})`
-                : `rgba(59, 130, 246, ${(1 - d / 160) * 0.24})`;
+              ctx.strokeStyle = `rgba(96, 165, 250, ${(1 - d / 160) * 0.3})`;
               ctx.lineWidth = 1.05;
               ctx.stroke();
             }
@@ -2323,9 +2222,7 @@
             ctx.beginPath();
             ctx.moveTo(n.x, n.y);
             ctx.lineTo(bgMouse.x, bgMouse.y);
-            ctx.strokeStyle = isDark
-              ? `rgba(96, 165, 250, ${push * 0.45})`
-              : `rgba(59, 130, 246, ${push * 0.38})`;
+            ctx.strokeStyle = `rgba(96, 165, 250, ${push * 0.45})`;
             ctx.lineWidth = 1.2;
             ctx.stroke();
           }
